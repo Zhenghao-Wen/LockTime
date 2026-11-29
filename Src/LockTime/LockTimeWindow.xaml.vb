@@ -1282,16 +1282,18 @@ Class LockTimeWindow
         datelabel.SetValue(Grid.RowProperty, 3)
         datelabel.SetValue(Grid.RowSpanProperty, 1)
     End Sub
-    '是否隐藏工具栏
-    Private Sub Grid1_MouseDown(sender As Object, e As MouseButtonEventArgs) Handles Grid1.MouseDown
-        '关闭退出确认时，可选择点击非底部功能按钮区域直接退出
+    '关闭退出确认时，点击非底部功能按钮区域直接退出
+    Private Sub Grid1_PreviewMouseDown(sender As Object, e As MouseButtonEventArgs) Handles Grid1.PreviewMouseDown
         If My.Application.ExitConfirm = 0 AndAlso My.Application.ExitClick = 1 Then
             If Not CommandBar1.IsMouseOver Then
+                e.Handled = True
                 Me.Close()
-                Exit Sub
             End If
         End If
+    End Sub
 
+    '是否隐藏工具栏
+    Private Sub Grid1_MouseDown(sender As Object, e As MouseButtonEventArgs) Handles Grid1.MouseDown
         If CommandBar1.Visibility = Visibility.Hidden Then
             CommandBar1.Visibility = Visibility.Visible
         Else
