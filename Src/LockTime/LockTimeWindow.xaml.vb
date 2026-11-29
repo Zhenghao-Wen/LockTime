@@ -43,6 +43,9 @@ Class LockTimeWindow
     Dim MotionTextDirty As Boolean = True '动态文本需要重建
     Dim MotionTimeTextWidth As Double '时间文本参考宽度
     Dim MotionDateTextWidth As Double '日期文本参考宽度
+    Dim MotionTimeTransform As New TranslateTransform '时间标签渲染变换
+    Dim MotionDateTransform As New TranslateTransform '日期标签渲染变换
+    Dim MotionRenderAccumulator As Double '帧率限制累积时间
     Dim MotionClipRect As System.Windows.Rect = System.Windows.Rect.Empty '动态显示区域裁剪矩形
     Dim MotionRenderingHooked As Boolean = False '是否已挂接 CompositionTarget.Rendering
     Dim MotionLastRenderTime As Double = -1 '上一渲染帧时间（秒）
@@ -504,6 +507,15 @@ Class LockTimeWindow
         End If
         My.Application.MotionMargin = motionMarginValue
 
+        My.Application.MotionFps = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionFps", -1)
+        If My.Application.MotionFps <> 0 AndAlso My.Application.MotionFps <> 30 AndAlso My.Application.MotionFps <> 60 AndAlso My.Application.MotionFps <> 90 AndAlso My.Application.MotionFps <> 120 Then
+            My.Application.MotionFps = 60
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionFps", 60, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+
         '退出时是否确认
         My.Application.ExitConfirm = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", -1)
         If My.Application.ExitConfirm < 0 Or My.Application.ExitConfirm > 1 Then
@@ -604,6 +616,8 @@ Class LockTimeWindow
             MotionCanvas.Visibility = Visibility.Collapsed
             MotionCanvas.Clip = Nothing
             MotionClipRect = System.Windows.Rect.Empty
+            MotionTimeTransform.X = 0
+            MotionDateTransform.X = 0
             MotionLabel.Visibility = Visibility.Collapsed
             MotionDateLabel.Visibility = Visibility.Collapsed
             timelabel.Visibility = Visibility.Visible
@@ -613,6 +627,10 @@ Class LockTimeWindow
             Exit Sub
         End If
 
+        MotionLabel.RenderTransform = MotionTimeTransform
+        MotionLabel.RenderTransformOrigin = New System.Windows.Point(0, 0)
+        MotionDateLabel.RenderTransform = MotionDateTransform
+        MotionDateLabel.RenderTransformOrigin = New System.Windows.Point(0, 0)
         MotionCanvas.Visibility = Visibility.Visible
         MotionLabel.Visibility = Visibility.Visible
         MotionDateLabel.Visibility = Visibility.Visible
@@ -630,6 +648,7 @@ Class LockTimeWindow
 
         If MotionTextDirty Then UpdateMotionText()
         If MotionLayoutDirty Then RefreshMotionLayout()
+        MotionRenderAccumulator = 0
         UpdateMotionPosition()
         StartMotionRendering()
     End Sub
@@ -654,8 +673,10 @@ Class LockTimeWindow
             MotionCanvas.Clip = New RectangleGeometry(clipRect)
         End If
 
-        '垂直基准只在布局变化时设置；水平位置每帧更新
+        '基准位置只设置一次，后续动画只改变渲染变换，不触发布局
+        Canvas.SetLeft(MotionLabel, 0)
         Canvas.SetTop(MotionLabel, MotionTimeBaseY)
+        Canvas.SetLeft(MotionDateLabel, 0)
         Canvas.SetTop(MotionDateLabel, MotionDateBaseY)
         MotionLayoutDirty = False
     End Sub
@@ -715,8 +736,8 @@ Class LockTimeWindow
         End If
 
         targetDateX = targetTimeX + (timeWidth - dateWidth) / 2
-        Canvas.SetLeft(MotionLabel, targetTimeX)
-        Canvas.SetLeft(MotionDateLabel, targetDateX)
+        MotionTimeTransform.X = targetTimeX
+        MotionDateTransform.X = targetDateX
     End Sub
 
     '同步动态时间和日期的显示文本
@@ -737,6 +758,7 @@ Class LockTimeWindow
             AddHandler CompositionTarget.Rendering, AddressOf CompositionTarget_Rendering
             MotionRenderingHooked = True
             MotionLastRenderTime = -1
+            MotionRenderAccumulator = 0
         End If
     End Sub
 
@@ -745,6 +767,7 @@ Class LockTimeWindow
             RemoveHandler CompositionTarget.Rendering, AddressOf CompositionTarget_Rendering
             MotionRenderingHooked = False
             MotionLastRenderTime = -1
+            MotionRenderAccumulator = 0
         End If
     End Sub
 
@@ -760,9 +783,16 @@ Class LockTimeWindow
         MotionLastRenderTime = now
         If elapsed <= 0 Then Exit Sub
         If elapsed > 0.25 Then elapsed = 0.016
+        MotionRenderAccumulator += elapsed
+        Dim fps As Integer = My.Application.MotionFps
+        If fps > 0 Then
+            If MotionRenderAccumulator < (1.0 / fps) * 0.9 Then Exit Sub
+        End If
+        Dim dt As Double = MotionRenderAccumulator
+        MotionRenderAccumulator = 0
         Dim speed As Double = My.Application.MotionSpeed
         If speed < 20 Then speed = 240
-        MotionDistance += speed * elapsed
+        MotionDistance += speed * dt
         UpdateMotionPosition()
     End Sub
 

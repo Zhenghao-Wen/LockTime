@@ -147,6 +147,13 @@ Class LockTimeThemePage
         MotionDirectionComboBox.SelectedIndex = Math.Max(0, Math.Min(1, My.Application.MotionDirection))
         MotionSpeedSlider.Value = Math.Max(20, Math.Min(800, My.Application.MotionSpeed))
         MotionMarginSlider.Value = Math.Max(0, Math.Min(600, My.Application.MotionMargin))
+        Select Case My.Application.MotionFps
+            Case 30 : MotionFpsComboBox.SelectedIndex = 0
+            Case 90 : MotionFpsComboBox.SelectedIndex = 2
+            Case 120 : MotionFpsComboBox.SelectedIndex = 3
+            Case 0 : MotionFpsComboBox.SelectedIndex = 4
+            Case Else : MotionFpsComboBox.SelectedIndex = 1
+        End Select
         MotionInitializing = False
         UpdateMotionControls()
 
@@ -575,6 +582,7 @@ Class LockTimeThemePage
         MotionDirectionComboBox.IsEnabled = (style = 1)
         MotionSpeedSlider.IsEnabled = (style <> 0)
         MotionMarginSlider.IsEnabled = (style = 2)
+        MotionFpsComboBox.IsEnabled = (style <> 0)
         MotionSpeedText.Text = CInt(Math.Round(My.Application.MotionSpeed)).ToString & " 像素/秒"
         MotionMarginText.Text = CInt(Math.Round(My.Application.MotionMargin)).ToString & " 像素"
     End Sub
@@ -595,6 +603,10 @@ Class LockTimeThemePage
         End Try
         Try
             My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionMargin", CInt(Math.Round(My.Application.MotionMargin)), RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionFps", My.Application.MotionFps, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -633,6 +645,19 @@ Class LockTimeThemePage
         SaveMotionSettings()
     End Sub
 
+    '帧率限制
+    Private Sub MotionFpsComboBox_SelectionChanged(sender As Object, e As SelectionChangedEventArgs) Handles MotionFpsComboBox.SelectionChanged
+        If MotionInitializing Then Exit Sub
+        Select Case MotionFpsComboBox.SelectedIndex
+            Case 0 : My.Application.MotionFps = 30
+            Case 2 : My.Application.MotionFps = 90
+            Case 3 : My.Application.MotionFps = 120
+            Case 4 : My.Application.MotionFps = 0
+            Case Else : My.Application.MotionFps = 60
+        End Select
+        SaveMotionSettings()
+    End Sub
+
     '恢复动态时间显示默认值
     Private Sub ResetMotionButton_Click(sender As Object, e As RoutedEventArgs) Handles ResetMotionButton.Click
         MotionInitializing = True
@@ -640,12 +665,14 @@ Class LockTimeThemePage
         MotionDirectionComboBox.SelectedIndex = 0
         MotionSpeedSlider.Value = 240
         MotionMarginSlider.Value = 120
+        MotionFpsComboBox.SelectedIndex = 1
         MotionInitializing = False
 
         My.Application.MotionStyle = 0
         My.Application.MotionDirection = 0
         My.Application.MotionSpeed = 240
         My.Application.MotionMargin = 120
+        My.Application.MotionFps = 60
         UpdateMotionControls()
         SaveMotionSettings()
     End Sub

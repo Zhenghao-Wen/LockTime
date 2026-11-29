@@ -216,6 +216,15 @@
                             <TextBlock x:Name="MotionMarginText" Text="120 像素" Margin="12,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </ui:SettingsCard>
+                    <ui:SettingsCard Description="限制动态刷新率；无限制时跟随显示器刷新" Header="帧率限制" IsEnabled="True">
+                        <ComboBox x:Name="MotionFpsComboBox" SelectedIndex="1">
+                            <ComboBoxItem>30 FPS</ComboBoxItem>
+                            <ComboBoxItem>60 FPS</ComboBoxItem>
+                            <ComboBoxItem>90 FPS</ComboBoxItem>
+                            <ComboBoxItem>120 FPS</ComboBoxItem>
+                            <ComboBoxItem>无限制</ComboBoxItem>
+                        </ComboBox>
+                    </ui:SettingsCard>
                     <ui:SettingsCard Description="恢复为关闭动态效果、向左移动、240 像素/秒、120 像素边距" Header="恢复默认" IsEnabled="True">
                         <Button x:Name="ResetMotionButton" Content="重置" Margin="4,0,0,0" />
                     </ui:SettingsCard>

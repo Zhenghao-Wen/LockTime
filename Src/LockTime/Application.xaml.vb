@@ -60,6 +60,7 @@ Class Application
     Public MotionDirection As Integer  '0=向左 1=向右（仅跑马灯）
     Public MotionSpeed As Double       '像素/秒
     Public MotionMargin As Double      '左右摆动时距屏幕边缘的反弹边距（像素）
+    Public MotionFps As Integer        '动态刷新率限制：0=无限制，否则 30/60/90/120
     '更新提示内容
     Public UpdateSetting As Integer
     Public UpdateOK As Integer
