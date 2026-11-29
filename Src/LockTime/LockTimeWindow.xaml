@@ -18,7 +18,7 @@
         xmlns:local="clr-namespace:LockTime"
         mc:Ignorable="d"
         Title="时钟锁屏" Height="600" Width="800">
-    <Grid x:Name="Grid1">
+    <Grid x:Name="Grid1" Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition></RowDefinition>
             <RowDefinition></RowDefinition>

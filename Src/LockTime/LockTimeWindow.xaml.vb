@@ -1283,7 +1283,7 @@ Class LockTimeWindow
         datelabel.SetValue(Grid.RowSpanProperty, 1)
     End Sub
     '关闭退出确认时，点击非底部功能按钮区域直接退出
-    Private Sub Grid1_PreviewMouseDown(sender As Object, e As MouseButtonEventArgs) Handles Grid1.PreviewMouseDown
+    Private Sub MainWindow_PreviewMouseDown(sender As Object, e As MouseButtonEventArgs) Handles Me.PreviewMouseDown
         If My.Application.ExitConfirm = 0 AndAlso My.Application.ExitClick = 1 Then
             If Not CommandBar1.IsMouseOver Then
                 e.Handled = True
