@@ -52,6 +52,13 @@ Class LockTimeSettingPage
         Else
             ExitConfirmToggleSwitch.IsOn = False
         End If
+        ExitClickCard.IsEnabled = (My.Application.ExitConfirm = 0)
+
+        If My.Application.ExitClick = 1 Then
+            ExitClickToggleSwitch.IsOn = True
+        Else
+            ExitClickToggleSwitch.IsOn = False
+        End If
     End Sub
     '关于时钟锁屏
     Private Async Sub AboutLockTime_Click(sender As Object, e As RoutedEventArgs) Handles AboutLockTime.Click
@@ -100,6 +107,25 @@ Class LockTimeSettingPage
             My.Application.ExitConfirm = 0
             Try
                 My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", 0, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+        ExitClickCard.IsEnabled = (My.Application.ExitConfirm = 0)
+        My.Application.SettingsState = 1
+    End Sub
+
+    '关闭退出确认时，点击非功能按钮区域直接退出
+    Private Sub ExitClickToggleSwitch_Toggled(sender As Object, e As RoutedEventArgs) Handles ExitClickToggleSwitch.Toggled
+        If ExitClickToggleSwitch.IsOn Then
+            My.Application.ExitClick = 1
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", 1, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        Else
+            My.Application.ExitClick = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If

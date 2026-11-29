@@ -516,12 +516,31 @@ Class LockTimeWindow
             End Try
         End If
 
+        '动态文字缓存
+        My.Application.MotionTextCache = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionTextCache", -1)
+        If My.Application.MotionTextCache < 0 Or My.Application.MotionTextCache > 1 Then
+            My.Application.MotionTextCache = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionTextCache", 0, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+
         '退出时是否确认
         My.Application.ExitConfirm = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", -1)
         If My.Application.ExitConfirm < 0 Or My.Application.ExitConfirm > 1 Then
             My.Application.ExitConfirm = 1
             Try
                 My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", 1, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+
+        My.Application.ExitClick = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", -1)
+        If My.Application.ExitClick < 0 Or My.Application.ExitClick > 1 Then
+            My.Application.ExitClick = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If
@@ -620,6 +639,8 @@ Class LockTimeWindow
             MotionDateTransform.X = 0
             MotionLabel.Visibility = Visibility.Collapsed
             MotionDateLabel.Visibility = Visibility.Collapsed
+            MotionLabel.CacheMode = Nothing
+            MotionDateLabel.CacheMode = Nothing
             timelabel.Visibility = Visibility.Visible
             datelabel.Visibility = Visibility.Visible
             MotionAppliedStyle = -1
@@ -636,6 +657,7 @@ Class LockTimeWindow
         MotionDateLabel.Visibility = Visibility.Visible
         timelabel.Visibility = Visibility.Hidden
         datelabel.Visibility = Visibility.Hidden
+        ApplyMotionCache()
 
         If style <> MotionAppliedStyle Then
             MotionAppliedStyle = style
@@ -743,13 +765,30 @@ Class LockTimeWindow
     '同步动态时间和日期的显示文本
     Private Sub UpdateMotionText()
         If MotionCanvas.Visibility <> Visibility.Visible Then Exit Sub
+        '文字变化前先释放旧位图缓存，避免旧文本缓存滞留
+        If My.Application.MotionTextCache = 1 Then
+            MotionLabel.CacheMode = Nothing
+            MotionDateLabel.CacheMode = Nothing
+        End If
         MotionLabel.Text = timelabel.Text
         MotionDateLabel.Text = datelabel.Text
         MotionLabel.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
         MotionDateLabel.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
         If MotionTimeTextWidth <= 0 Then MotionTimeTextWidth = MotionLabel.DesiredSize.Width
         If MotionDateTextWidth <= 0 Then MotionDateTextWidth = MotionDateLabel.DesiredSize.Width
+        If My.Application.MotionTextCache = 1 Then ApplyMotionCache()
         MotionTextDirty = False
+    End Sub
+
+    '只对动态文字标签启用位图缓存，不缓存 Canvas/窗口背景
+    Private Sub ApplyMotionCache()
+        If My.Application.MotionStyle = 0 OrElse My.Application.MotionTextCache = 0 Then
+            MotionLabel.CacheMode = Nothing
+            MotionDateLabel.CacheMode = Nothing
+        Else
+            MotionLabel.CacheMode = New BitmapCache() With {.EnableClearType = True}
+            MotionDateLabel.CacheMode = New BitmapCache() With {.EnableClearType = True}
+        End If
     End Sub
 
     '使用 CompositionTarget.Rendering 与显示器刷新同步，避免 DispatcherTimer 抖动
@@ -1245,6 +1284,14 @@ Class LockTimeWindow
     End Sub
     '是否隐藏工具栏
     Private Sub Grid1_MouseDown(sender As Object, e As MouseButtonEventArgs) Handles Grid1.MouseDown
+        '关闭退出确认时，可选择点击非底部功能按钮区域直接退出
+        If My.Application.ExitConfirm = 0 AndAlso My.Application.ExitClick = 1 Then
+            If Not CommandBar1.IsMouseOver Then
+                Me.Close()
+                Exit Sub
+            End If
+        End If
+
         If CommandBar1.Visibility = Visibility.Hidden Then
             CommandBar1.Visibility = Visibility.Visible
         Else
