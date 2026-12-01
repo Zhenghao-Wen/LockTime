@@ -32,6 +32,8 @@
 
 > 注意：本仓库自行构建的发布包未进行代码签名，Windows 可能显示“未知发布者”或 SmartScreen 提示。
 
+> 运行需要 .NET Framework 4.8（Windows 7 SP1 及以上可安装）。
+
 ## 🖼️程序截图
 
 ![主程序界面](Assets/MainUI.png)
