@@ -515,6 +515,16 @@ Class LockTimeWindow
             End Try
         End If
 
+        '时间位置
+        My.Application.TimePosition = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimePosition", -1)
+        If My.Application.TimePosition < 0 Or My.Application.TimePosition > 4 Then
+            My.Application.TimePosition = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimePosition", 0, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+
         '动态时间显示
         My.Application.MotionStyle = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionStyle", -1)
         If My.Application.MotionStyle < 0 Or My.Application.MotionStyle > 2 Then
@@ -602,6 +612,7 @@ Class LockTimeWindow
             End Try
         End If
 
+        ApplyTimePosition(My.Application.TimePosition)
         SetUIBackground()
     End Sub
 #End Region
@@ -1302,8 +1313,11 @@ Class LockTimeWindow
             'Windowb.Icon = FontIcon1
         End If
     End Sub
-    '居中
-    Private Sub Centerb_Click(sender As Object, e As RoutedEventArgs)
+    '应用时间位置；persist 为 True 时同时写入注册表
+    Private Sub ApplyTimePosition(position As Integer, Optional persist As Boolean = False)
+        If position < 0 OrElse position > 4 Then position = 0
+        My.Application.TimePosition = position
+
         datelabel.SetValue(Grid.ColumnProperty, 0)
         datelabel.SetValue(Grid.ColumnSpanProperty, 2)
         timelabel.SetValue(Grid.ColumnProperty, 0)
@@ -1312,50 +1326,54 @@ Class LockTimeWindow
         timelabel.SetValue(Grid.RowSpanProperty, 2)
         datelabel.SetValue(Grid.RowProperty, 2)
         datelabel.SetValue(Grid.RowSpanProperty, 2)
+
+        Select Case position
+            Case 1 '靠左
+                timelabel.SetValue(Grid.ColumnSpanProperty, 1)
+                datelabel.SetValue(Grid.ColumnSpanProperty, 1)
+            Case 2 '靠右
+                timelabel.SetValue(Grid.ColumnProperty, 1)
+                timelabel.SetValue(Grid.ColumnSpanProperty, 1)
+                datelabel.SetValue(Grid.ColumnProperty, 1)
+                datelabel.SetValue(Grid.ColumnSpanProperty, 1)
+            Case 3 '顶部
+                timelabel.SetValue(Grid.RowSpanProperty, 1)
+                datelabel.SetValue(Grid.RowProperty, 1)
+                datelabel.SetValue(Grid.RowSpanProperty, 1)
+            Case 4 '底部
+                timelabel.SetValue(Grid.RowProperty, 2)
+                timelabel.SetValue(Grid.RowSpanProperty, 1)
+                datelabel.SetValue(Grid.RowProperty, 3)
+                datelabel.SetValue(Grid.RowSpanProperty, 1)
+        End Select
+
+        If persist Then
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimePosition", position, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+    End Sub
+
+    '居中
+    Private Sub Centerb_Click(sender As Object, e As RoutedEventArgs)
+        ApplyTimePosition(0, True)
     End Sub
     '靠左
     Private Sub Leftb_Click(sender As Object, e As RoutedEventArgs)
-        datelabel.SetValue(Grid.ColumnProperty, 0)
-        datelabel.SetValue(Grid.ColumnSpanProperty, 1)
-        timelabel.SetValue(Grid.ColumnProperty, 0)
-        timelabel.SetValue(Grid.ColumnSpanProperty, 1)
-        timelabel.SetValue(Grid.RowProperty, 0)
-        timelabel.SetValue(Grid.RowSpanProperty, 2)
-        datelabel.SetValue(Grid.RowProperty, 2)
-        datelabel.SetValue(Grid.RowSpanProperty, 2)
+        ApplyTimePosition(1, True)
     End Sub
     '靠右
     Private Sub Rightb_Click(sender As Object, e As RoutedEventArgs)
-        datelabel.SetValue(Grid.ColumnProperty, 1)
-        datelabel.SetValue(Grid.ColumnSpanProperty, 1)
-        timelabel.SetValue(Grid.ColumnProperty, 1)
-        timelabel.SetValue(Grid.ColumnSpanProperty, 1)
-        timelabel.SetValue(Grid.RowProperty, 0)
-        timelabel.SetValue(Grid.RowSpanProperty, 2)
-        datelabel.SetValue(Grid.RowProperty, 2)
-        datelabel.SetValue(Grid.RowSpanProperty, 2)
+        ApplyTimePosition(2, True)
     End Sub
     '顶部
     Private Sub Topb_Click(sender As Object, e As RoutedEventArgs)
-        datelabel.SetValue(Grid.ColumnProperty, 0)
-        datelabel.SetValue(Grid.ColumnSpanProperty, 2)
-        timelabel.SetValue(Grid.ColumnProperty, 0)
-        timelabel.SetValue(Grid.ColumnSpanProperty, 2)
-        timelabel.SetValue(Grid.RowProperty, 0)
-        timelabel.SetValue(Grid.RowSpanProperty, 1)
-        datelabel.SetValue(Grid.RowProperty, 1)
-        datelabel.SetValue(Grid.RowSpanProperty, 1)
+        ApplyTimePosition(3, True)
     End Sub
     '底部
     Private Sub Bottomb_Click(sender As Object, e As RoutedEventArgs)
-        datelabel.SetValue(Grid.ColumnProperty, 0)
-        datelabel.SetValue(Grid.ColumnSpanProperty, 2)
-        timelabel.SetValue(Grid.ColumnProperty, 0)
-        timelabel.SetValue(Grid.ColumnSpanProperty, 2)
-        timelabel.SetValue(Grid.RowProperty, 2)
-        timelabel.SetValue(Grid.RowSpanProperty, 1)
-        datelabel.SetValue(Grid.RowProperty, 3)
-        datelabel.SetValue(Grid.RowSpanProperty, 1)
+        ApplyTimePosition(4, True)
     End Sub
     '关闭退出确认时，点击非底部功能按钮区域直接退出
     Private Sub MainWindow_PreviewMouseDown(sender As Object, e As MouseButtonEventArgs) Handles Me.PreviewMouseDown
