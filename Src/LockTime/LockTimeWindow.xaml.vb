@@ -740,7 +740,7 @@ Class LockTimeWindow
     '深色模式下可选纯黑背景，适合 OLED 屏幕
     Private Sub SetUIBackground()
         If ThemeManager.Current.ApplicationTheme = ApplicationTheme.Dark AndAlso My.Application.OledBlack = 1 Then
-            Me.Background = Brushes.Black
+            Me.Background = System.Windows.Media.Brushes.Black
         Else
             Me.ClearValue(Window.BackgroundProperty)
         End If
