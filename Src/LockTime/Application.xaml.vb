@@ -84,8 +84,7 @@ Class Application
                 settings.ShowDialog()
                 loader.Close()
             Case 3
-                Dim previewWindow As New LockTimeWindow()
-                previewWindow.PreviewMode = True
+                Dim previewWindow As New LockTimePreviewWindow()
                 previewWindow.PreviewHandle = preview
                 previewWindow.Show()
             Case Else

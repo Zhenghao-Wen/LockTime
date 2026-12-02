@@ -57,30 +57,8 @@ Class LockTimeWindow
 
     '屏保/预览模式
     Public ScreenSaverMode As Boolean = False
-    Public PreviewMode As Boolean = False
-    Public PreviewHandle As IntPtr = IntPtr.Zero
     Public LoadOnly As Boolean = False
     Private ScreenSaverStart As DateTime
-
-    <StructLayout(LayoutKind.Sequential)>
-    Private Structure RECT
-        Public Left As Integer
-        Public Top As Integer
-        Public Right As Integer
-        Public Bottom As Integer
-    End Structure
-    <DllImport("user32.dll", SetLastError:=True)>
-    Private Shared Function SetParent(hWndChild As IntPtr, hWndNewParent As IntPtr) As IntPtr
-    End Function
-    <DllImport("user32.dll")>
-    Private Shared Function GetClientRect(hWnd As IntPtr, ByRef lpRect As RECT) As Boolean
-    End Function
-    <DllImport("user32.dll")>
-    Private Shared Function SetWindowPos(hWnd As IntPtr, hWndInsertAfter As IntPtr, X As Integer, Y As Integer, cx As Integer, cy As Integer, uFlags As Integer) As Boolean
-    End Function
-    <DllImport("user32.dll")>
-    Private Shared Function IsWindow(hWnd As IntPtr) As Boolean
-    End Function
     'Public HideTextState As Integer
     'Delegate Sub HideTextStateSub(ByVal TextState As Integer)
 
@@ -115,25 +93,6 @@ Class LockTimeWindow
         AddHandler UpSettingTimer.Tick, AddressOf UpSettingTimer_Tick '关联更新配置定时器事件
         AddHandler MyBase.Closing, AddressOf MainWindow_Closing '关联窗口关闭事件
 
-        '屏保预览模式：嵌入到系统屏保预览窗口
-        If PreviewMode Then
-            Me.WindowStyle = WindowStyle.None
-            Me.ResizeMode = ResizeMode.NoResize
-            Me.WindowState = WindowState.Normal
-            Me.Topmost = False
-            Me.ShowInTaskbar = False
-            Me.Left = -10000
-            Me.Top = -10000
-            Me.Width = 320
-            Me.Height = 240
-            CommandBar1.Visibility = Visibility.Hidden
-            timelabel.FontSize = 36
-            datelabel.FontSize = 16
-            Timer1.Start()
-            AttachPreview()
-            Exit Sub
-        End If
-
         '启动定时器
         Timer1.Start()
         UpSettingTimer.Start()
@@ -152,24 +111,6 @@ Class LockTimeWindow
         If My.Application.UpdateSetting = 1 Then
             'Dispatcher.Invoke(AddressOf PrgGetUpdate, DispatcherPriority.Background)
             Dispatcher.BeginInvoke(DispatcherPriority.Background, New Action(AddressOf PrgGetUpdate))
-        End If
-    End Sub
-
-    '屏保预览：嵌入系统提供的预览窗口
-    Private Sub AttachPreview()
-        If PreviewHandle = IntPtr.Zero OrElse Not IsWindow(PreviewHandle) Then
-            Me.Close()
-            Exit Sub
-        End If
-        Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
-        If handle = IntPtr.Zero Then
-            Me.Close()
-            Exit Sub
-        End If
-        SetParent(handle, PreviewHandle)
-        Dim rect As New RECT
-        If GetClientRect(PreviewHandle, rect) Then
-            SetWindowPos(handle, IntPtr.Zero, 0, 0, rect.Right - rect.Left, rect.Bottom - rect.Top, &H4 Or &H20 Or &H40)
         End If
     End Sub
 
@@ -1288,7 +1229,7 @@ Class LockTimeWindow
     End Sub
     '退出事件
     Private Async Sub MainWindow_Closing(sender As Object, e As ComponentModel.CancelEventArgs) 'Handles Me.Closing
-        If ScreenSaverMode OrElse PreviewMode OrElse LoadOnly Then
+        If ScreenSaverMode OrElse LoadOnly Then
             e.Cancel = False
             Exit Sub
         End If

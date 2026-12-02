@@ -148,6 +148,7 @@
       <DependentUpon>LockTimeWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="LockTimePreviewWindow.vb" />
     <Page Include="LockTimeSettingWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
