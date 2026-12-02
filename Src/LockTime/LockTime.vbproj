@@ -222,4 +222,8 @@
     <None Include="Resources\updateurl.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+  <Target Name="CreateScreensaver" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)$(TargetName).scr" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).exe.config" DestinationFiles="$(TargetDir)$(TargetName).scr.config" Condition="Exists('$(TargetDir)$(TargetName).exe.config')" />
+  </Target>
 </Project>

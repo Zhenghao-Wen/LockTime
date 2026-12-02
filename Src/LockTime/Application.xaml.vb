@@ -31,6 +31,69 @@ Imports iNKORE.UI.WPF.Modern.Controls
 Imports Newtonsoft.Json.Linq
 
 Class Application
+    '启动模式：0=普通，1=屏保，2=配置，3=预览
+    Public Shared ScreenSaverMode As Integer = 0
+    Public Shared PreviewHandle As IntPtr = IntPtr.Zero
+
+    '屏保命令行入口
+    Private Sub Application_Startup(sender As Object, e As StartupEventArgs) Handles Me.Startup
+        Dim args() As String = Environment.GetCommandLineArgs()
+        Dim mode As Integer = 0
+        Dim preview As IntPtr = IntPtr.Zero
+
+        For i As Integer = 1 To args.Length - 1
+            Dim a As String = args(i).ToLowerInvariant()
+            If a = "/s" Then
+                mode = 1
+            ElseIf a = "/c" OrElse a.StartsWith("/c:") Then
+                mode = 2
+            ElseIf a = "/p" OrElse a.StartsWith("/p:") Then
+                mode = 3
+                Dim handleText As String = ""
+                If a.StartsWith("/p:") Then
+                    handleText = a.Substring(3)
+                ElseIf i + 1 < args.Length Then
+                    handleText = args(i + 1)
+                End If
+                Dim handleValue As Long
+                If Long.TryParse(handleText, handleValue) Then preview = New IntPtr(handleValue)
+            End If
+        Next
+
+        ScreenSaverMode = mode
+        PreviewHandle = preview
+
+        Select Case mode
+            Case 1
+                Dim saver As New LockTimeWindow()
+                saver.ScreenSaverMode = True
+                saver.Show()
+            Case 2
+                '先加载一次设置，再打开独立设置窗口
+                Dim loader As New LockTimeWindow()
+                loader.LoadOnly = True
+                loader.Opacity = 0
+                loader.ShowInTaskbar = False
+                loader.WindowStyle = WindowStyle.ToolWindow
+                loader.Width = 1
+                loader.Height = 1
+                loader.Left = -10000
+                loader.Top = -10000
+                loader.Show()
+                Dim settings As New LockTimeSettingWindow(False)
+                settings.ShowDialog()
+                loader.Close()
+            Case 3
+                Dim previewWindow As New LockTimeWindow()
+                previewWindow.PreviewMode = True
+                previewWindow.PreviewHandle = preview
+                previewWindow.Show()
+            Case Else
+                Dim main As New LockTimeWindow()
+                main.Show()
+        End Select
+    End Sub
+
     ''' <summary>
     ''' 全局变量
     ''' </summary>
@@ -63,6 +126,7 @@ Class Application
     Public MotionFps As Integer        '动态刷新率限制：0=无限制，否则 30/60/90/120
     Public MotionTextCache As Integer  '是否启用动态文字位图缓存（实验）
     Public ExitClick As Integer        '关闭退出确认时，是否点击空白处直接退出
+    Public OledBlack As Integer        '深色模式使用纯黑背景（OLED）
     '更新提示内容
     Public UpdateSetting As Integer
     Public UpdateOK As Integer

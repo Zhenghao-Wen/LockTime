@@ -17,7 +17,9 @@
 - [x] 支持自定义显示字体、大小、颜色
 - [x] 支持窗口/全屏模式
 - [x] 多种背景效果，深/浅色主题
+- [x] OLED 深色模式可切换纯黑背景
 - [x] 隐藏底部工具栏（单击时间文字隐藏或显示底部工具栏）
+- [x] 可作为 Windows 屏保运行（生成 LockTime.scr）
 
 ## 🗓️To Do
 
@@ -33,6 +35,28 @@
 > 注意：本仓库自行构建的发布包未进行代码签名，Windows 可能显示“未知发布者”或 SmartScreen 提示。
 
 > 运行需要 .NET Framework 4.8（Windows 7 SP1 及以上可安装）。
+
+## 🖥️作为 Windows 屏保
+
+Release 构建会同时生成：
+
+- `LockTime.exe`：普通应用
+- `LockTime.scr`：屏保入口（同一程序）
+- `LockTime.scr.config`：屏保配置（包含依赖探测路径）
+
+支持 Windows 屏保参数：
+
+- `/s`：全屏运行屏保，鼠标移动、点击或按键退出
+- `/c`：打开设置
+- `/p <HWND>`：嵌入 Windows 屏保设置中的预览窗口
+
+直接双击 `LockTime.scr` 可在输出目录中预览。要出现在系统“屏幕保护程序”列表中，需要管理员权限：
+
+1. 将 Release 目录中的依赖文件复制到 `C:\Windows\System32\LockTime\`。
+2. 将 `LockTime.scr` 和 `LockTime.scr.config` 复制到 `C:\Windows\System32\`。
+3. 在“屏幕保护程序设置”中选择 `LockTime`。
+
+> 未签名 `.scr` 放入 System32 可能被安全软件/EDR 拦截，请先确认环境允许。
 
 ## 🖼️程序截图
 

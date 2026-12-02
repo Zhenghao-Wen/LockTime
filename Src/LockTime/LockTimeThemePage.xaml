@@ -180,6 +180,9 @@
                     <ui:SettingsCard Description="" Header="日期颜色" IsEnabled="True">
                         <Button x:Name="DateColorButton" Content="设置" Margin="4,0,0,0" />
                     </ui:SettingsCard>
+                    <ui:SettingsCard Description="深色模式下使用纯黑背景，适合 OLED 屏幕" Header="OLED 纯黑背景" IsEnabled="True">
+                        <ui:ToggleSwitch x:Name="OledBlackToggleSwitch" />
+                    </ui:SettingsCard>
                     <ui:SettingsCard Description="" Header="" IsEnabled="True">
                         <Button x:Name="ResetColorButton" Content="重置" Margin="4,0,0,0" />
                     </ui:SettingsCard>

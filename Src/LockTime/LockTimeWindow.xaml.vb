@@ -24,6 +24,7 @@
 '*     Main Window.                                    *
 '*                                                     *
 '\*****************************************************/
+Imports System.Runtime.InteropServices
 Imports System.Windows.Threading
 Imports Microsoft.VisualBasic
 Imports System.Drawing
@@ -53,6 +54,33 @@ Class LockTimeWindow
     Dim MotionSlotRect As System.Windows.Rect '当前显示区域
     Dim MotionTimeBaseY As Double '时间标签基准 Y
     Dim MotionDateBaseY As Double '日期标签基准 Y
+
+    '屏保/预览模式
+    Public ScreenSaverMode As Boolean = False
+    Public PreviewMode As Boolean = False
+    Public PreviewHandle As IntPtr = IntPtr.Zero
+    Public LoadOnly As Boolean = False
+    Private ScreenSaverStart As DateTime
+
+    <StructLayout(LayoutKind.Sequential)>
+    Private Structure RECT
+        Public Left As Integer
+        Public Top As Integer
+        Public Right As Integer
+        Public Bottom As Integer
+    End Structure
+    <DllImport("user32.dll", SetLastError:=True)>
+    Private Shared Function SetParent(hWndChild As IntPtr, hWndNewParent As IntPtr) As IntPtr
+    End Function
+    <DllImport("user32.dll")>
+    Private Shared Function GetClientRect(hWnd As IntPtr, ByRef lpRect As RECT) As Boolean
+    End Function
+    <DllImport("user32.dll")>
+    Private Shared Function SetWindowPos(hWnd As IntPtr, hWndInsertAfter As IntPtr, X As Integer, Y As Integer, cx As Integer, cy As Integer, uFlags As Integer) As Boolean
+    End Function
+    <DllImport("user32.dll")>
+    Private Shared Function IsWindow(hWnd As IntPtr) As Boolean
+    End Function
     'Public HideTextState As Integer
     'Delegate Sub HideTextStateSub(ByVal TextState As Integer)
 
@@ -64,6 +92,19 @@ Class LockTimeWindow
 
     '窗口初始化
     Private Sub MainWindow_Loaded(sender As Object, e As System.Windows.RoutedEventArgs) Handles MyBase.Loaded
+        '配置模式：只加载设置，不显示主窗口
+        If LoadOnly Then
+            Me.ShowInTaskbar = False
+            Me.WindowStyle = WindowStyle.ToolWindow
+            Me.Opacity = 0
+            Me.Width = 1
+            Me.Height = 1
+            Me.Left = -10000
+            Me.Top = -10000
+            Hide()
+            Exit Sub
+        End If
+
         My.Application.SettingsState = 0 '初始化更新设置定时器的判断值
         'Me.Title = ""
         Me.WindowStartupLocation = WindowStartupLocation.CenterScreen '启动位置
@@ -73,16 +114,81 @@ Class LockTimeWindow
         UpSettingTimer.Interval = TimeSpan.FromMilliseconds(1000) '设置更新配置定时器间隔
         AddHandler UpSettingTimer.Tick, AddressOf UpSettingTimer_Tick '关联更新配置定时器事件
         AddHandler MyBase.Closing, AddressOf MainWindow_Closing '关联窗口关闭事件
+
+        '屏保预览模式：嵌入到系统屏保预览窗口
+        If PreviewMode Then
+            Me.WindowStyle = WindowStyle.None
+            Me.ResizeMode = ResizeMode.NoResize
+            Me.WindowState = WindowState.Normal
+            Me.Topmost = False
+            Me.ShowInTaskbar = False
+            Me.Left = -10000
+            Me.Top = -10000
+            Me.Width = 320
+            Me.Height = 240
+            CommandBar1.Visibility = Visibility.Hidden
+            timelabel.FontSize = 36
+            datelabel.FontSize = 16
+            Timer1.Start()
+            AttachPreview()
+            Exit Sub
+        End If
+
         '启动定时器
         Timer1.Start()
         UpSettingTimer.Start()
         AppStartCmds(sender, e)  '处理启动命令行
         SetUIMotion()            '应用动态时间显示设置
 
+        If ScreenSaverMode Then
+            CommandBar1.Visibility = Visibility.Hidden
+            Me.Cursor = System.Windows.Input.Cursors.None
+            ScreenSaverStart = DateTime.Now
+            AddHandler Me.PreviewMouseMove, AddressOf ScreenSaverMouseMove
+            AddHandler Me.PreviewMouseDown, AddressOf ScreenSaverMouseDown
+            AddHandler Me.PreviewKeyDown, AddressOf ScreenSaverKeyDown
+        End If
+
         If My.Application.UpdateSetting = 1 Then
             'Dispatcher.Invoke(AddressOf PrgGetUpdate, DispatcherPriority.Background)
             Dispatcher.BeginInvoke(DispatcherPriority.Background, New Action(AddressOf PrgGetUpdate))
         End If
+    End Sub
+
+    '屏保预览：嵌入系统提供的预览窗口
+    Private Sub AttachPreview()
+        If PreviewHandle = IntPtr.Zero OrElse Not IsWindow(PreviewHandle) Then
+            Me.Close()
+            Exit Sub
+        End If
+        Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
+        If handle = IntPtr.Zero Then
+            Me.Close()
+            Exit Sub
+        End If
+        SetParent(handle, PreviewHandle)
+        Dim rect As New RECT
+        If GetClientRect(PreviewHandle, rect) Then
+            SetWindowPos(handle, IntPtr.Zero, 0, 0, rect.Right - rect.Left, rect.Bottom - rect.Top, &H4 Or &H20 Or &H40)
+        End If
+    End Sub
+
+    '屏保模式下任意输入退出
+    Private Sub ScreenSaverMouseMove(sender As Object, e As System.Windows.Input.MouseEventArgs)
+        ExitScreenSaverByInput()
+    End Sub
+
+    Private Sub ScreenSaverMouseDown(sender As Object, e As System.Windows.Input.MouseButtonEventArgs)
+        ExitScreenSaverByInput()
+    End Sub
+
+    Private Sub ScreenSaverKeyDown(sender As Object, e As System.Windows.Input.KeyEventArgs)
+        ExitScreenSaverByInput()
+    End Sub
+
+    Private Sub ExitScreenSaverByInput()
+        If (DateTime.Now - ScreenSaverStart).TotalMilliseconds < 1000 Then Exit Sub
+        Me.Close()
     End Sub
 
 #Region "处理启动命令行"
@@ -198,6 +304,16 @@ Class LockTimeWindow
             Themeb.ToolTip = "当前颜色为浅色模式"
             Try
                 My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Theme", "Light", RegistryValueKind.String)
+            Catch ex As Exception
+            End Try
+        End If
+
+        'OLED 纯黑背景
+        My.Application.OledBlack = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "OledBlack", -1)
+        If My.Application.OledBlack < 0 Or My.Application.OledBlack > 1 Then
+            My.Application.OledBlack = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "OledBlack", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If
@@ -544,6 +660,8 @@ Class LockTimeWindow
             Catch ex As Exception
             End Try
         End If
+
+        SetUIBackground()
     End Sub
 #End Region
 
@@ -616,6 +734,16 @@ Class LockTimeWindow
     Sub SetUIColor()
         Me.timelabel.Foreground = New SolidColorBrush(System.Windows.Media.Color.FromRgb(My.Application.TimeColor.R, My.Application.TimeColor.G, My.Application.TimeColor.B))
         Me.datelabel.Foreground = New SolidColorBrush(System.Windows.Media.Color.FromRgb(My.Application.DateColor.R, My.Application.DateColor.G, My.Application.DateColor.B))
+        SetUIBackground()
+    End Sub
+
+    '深色模式下可选纯黑背景，适合 OLED 屏幕
+    Private Sub SetUIBackground()
+        If ThemeManager.Current.ApplicationTheme = ApplicationTheme.Dark AndAlso My.Application.OledBlack = 1 Then
+            Me.Background = Brushes.Black
+        Else
+            Me.ClearValue(Window.BackgroundProperty)
+        End If
     End Sub
 
     '设置是否顶置
@@ -1141,6 +1269,7 @@ Class LockTimeWindow
                 End Try
             End If
         End If
+        SetUIBackground()
     End Sub
     '设置
     Private Sub Settingb_Click(sender As Object, e As RoutedEventArgs)
@@ -1159,6 +1288,11 @@ Class LockTimeWindow
     End Sub
     '退出事件
     Private Async Sub MainWindow_Closing(sender As Object, e As ComponentModel.CancelEventArgs) 'Handles Me.Closing
+        If ScreenSaverMode OrElse PreviewMode OrElse LoadOnly Then
+            e.Cancel = False
+            Exit Sub
+        End If
+
         If My.Application.ExitConfirm = 0 Then
             '用户已关闭退出确认，直接关闭窗口
             e.Cancel = False

@@ -141,6 +141,10 @@ Class LockTimeThemePage
         DateFormatTextBox.Text = My.Application.DateFormat
 
         '############################################################
+        'OLED 纯黑背景初始化
+        OledBlackToggleSwitch.IsOn = (My.Application.OledBlack = 1)
+
+        '############################################################
         '动态时间显示初始化
         MotionInitializing = True
         MotionStyleComboBox.SelectedIndex = Math.Max(0, Math.Min(2, My.Application.MotionStyle))
@@ -507,6 +511,20 @@ Class LockTimeThemePage
             End Try
         End If
     End Sub
+    'OLED 纯黑背景
+    Private Sub OledBlackToggleSwitch_Toggled(sender As Object, e As RoutedEventArgs) Handles OledBlackToggleSwitch.Toggled
+        If OledBlackToggleSwitch.IsOn Then
+            My.Application.OledBlack = 1
+        Else
+            My.Application.OledBlack = 0
+        End If
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "OledBlack", My.Application.OledBlack, RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
+        My.Application.SettingsState = 1
+    End Sub
+
     '重置设置
     Private Async Sub ResetColorButton_Click(sender As Object, e As RoutedEventArgs) Handles ResetColorButton.Click
         Dim dialog As ContentDialog = New ContentDialog()
