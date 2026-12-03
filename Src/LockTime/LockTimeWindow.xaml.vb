@@ -54,6 +54,8 @@ Class LockTimeWindow
     Dim MotionSlotRect As System.Windows.Rect '当前显示区域
     Dim MotionTimeBaseY As Double '时间标签基准 Y
     Dim MotionDateBaseY As Double '日期标签基准 Y
+    Dim TimeContentOffset As New TranslateTransform '时间整体垂直偏移
+    Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
 
     '屏保/预览模式
     Public ScreenSaverMode As Boolean = False
@@ -93,6 +95,11 @@ Class LockTimeWindow
         AddHandler UpSettingTimer.Tick, AddressOf UpSettingTimer_Tick '关联更新配置定时器事件
         AddHandler MyBase.Closing, AddressOf MainWindow_Closing '关联窗口关闭事件
 
+        '显示日期时，时间/日期整体下移 5% 内容高度
+        timelabel.RenderTransform = TimeContentOffset
+        datelabel.RenderTransform = DateContentOffset
+        UpdateContentOffset()
+
         '启动定时器
         Timer1.Start()
         UpSettingTimer.Start()
@@ -112,6 +119,23 @@ Class LockTimeWindow
             '延迟执行，避免更新检查阻塞首帧渲染
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, New Action(AddressOf PrgGetUpdate))
         End If
+    End Sub
+
+    '日期显示时整体下移 5%，避免时间+日期视觉重心偏高
+    Private Sub UpdateContentOffset()
+        Dim showDate As Boolean = Not String.IsNullOrWhiteSpace(My.Application.DateFormat)
+        Dim contentHeight As Double = Grid1.ActualHeight
+        If contentHeight <= 0 Then contentHeight = Me.ActualHeight
+        If contentHeight <= 0 Then contentHeight = 600
+        Dim offset As Double = 0
+        If showDate Then offset = contentHeight * 0.05
+        TimeContentOffset.Y = offset
+        DateContentOffset.Y = offset
+        MotionLayoutDirty = True
+    End Sub
+
+    Private Sub Grid1_SizeChanged(sender As Object, e As SizeChangedEventArgs) Handles Grid1.SizeChanged
+        UpdateContentOffset()
     End Sub
 
     '屏保模式下任意输入退出
@@ -680,6 +704,7 @@ Class LockTimeWindow
         MotionDateTextWidth = 0
         MotionTextDirty = True
         MotionLayoutDirty = True
+        UpdateContentOffset()
     End Sub
 
     '更新显示颜色
@@ -1105,6 +1130,7 @@ Class LockTimeWindow
         Dim dateChanged As Boolean = (a <> datelabel.Text)
         If dateChanged Then
             datelabel.Text = a
+            UpdateContentOffset()
         End If
         If (timeChanged OrElse dateChanged) AndAlso My.Application.MotionStyle <> 0 Then
             MotionTextDirty = True
