@@ -27,6 +27,7 @@
 Imports System.IO
 Imports System.Net
 Imports System.Windows.Threading
+Imports iNKORE.UI.WPF.Modern
 Imports iNKORE.UI.WPF.Modern.Controls
 Imports Newtonsoft.Json.Linq
 
@@ -37,6 +38,18 @@ Class Application
 
     '屏保命令行入口
     Private Sub Application_Startup(sender As Object, e As StartupEventArgs) Handles Me.Startup
+        '在创建窗口前应用主题，避免窗口构建完成后再次重载整套主题资源
+        Try
+            Dim themeValue As String = CStr(Microsoft.Win32.Registry.GetValue(
+                "HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Theme", "Light")).ToLowerInvariant()
+            If themeValue = "dark" Then
+                ThemeManager.Current.ApplicationTheme = ApplicationTheme.Dark
+            Else
+                ThemeManager.Current.ApplicationTheme = ApplicationTheme.Light
+            End If
+        Catch ex As Exception
+        End Try
+
         Dim args() As String = Environment.GetCommandLineArgs()
         Dim mode As Integer = 0
         Dim preview As IntPtr = IntPtr.Zero

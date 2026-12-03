@@ -108,9 +108,9 @@ Class LockTimeWindow
             AddHandler Me.PreviewKeyDown, AddressOf ScreenSaverKeyDown
         End If
 
-        If My.Application.UpdateSetting = 1 Then
-            'Dispatcher.Invoke(AddressOf PrgGetUpdate, DispatcherPriority.Background)
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, New Action(AddressOf PrgGetUpdate))
+        If My.Application.UpdateSetting = 1 AndAlso Not ScreenSaverMode Then
+            '延迟执行，避免更新检查阻塞首帧渲染
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, New Action(AddressOf PrgGetUpdate))
         End If
     End Sub
 
@@ -873,6 +873,7 @@ Class LockTimeWindow
 
     '使用 CompositionTarget.Rendering 与显示器刷新同步，避免 DispatcherTimer 抖动
     Private Sub StartMotionRendering()
+        If MotionAppliedStyle <> 1 AndAlso MotionAppliedStyle <> 2 Then Exit Sub
         If Not MotionRenderingHooked Then
             AddHandler CompositionTarget.Rendering, AddressOf CompositionTarget_Rendering
             MotionRenderingHooked = True
@@ -931,25 +932,32 @@ Class LockTimeWindow
 #End Region
 
 #Region "检查更新模块"
-    '获取更新
-    Public Sub PrgGetUpdate()
-        Dim Upstate As Boolean
-        Upstate = CheckUpdate()
-        If Upstate = True Then
-            Dim Getup As Integer
-            Getup = GetUpdate()
-            If Not Getup = 2 Then
-                My.Application.UpdateOK = 0
-            Else
-                My.Application.UpdateOK = 1
-                My.Application.UpdateTitle = Replace(My.Application.UpdateTitle, "{upver}", My.Application.UpdateVer)
-                My.Application.UpdateMsg = Replace(My.Application.UpdateMsg, "{upver}", My.Application.UpdateVer)
-                My.Application.UpdateTitle = Replace(My.Application.UpdateTitle, "{cuver}", My.Application.Info.Version.ToString)
-                My.Application.UpdateMsg = Replace(My.Application.UpdateMsg, "{cuver}", My.Application.Info.Version.ToString)
-            End If
-        Else
-            My.Application.UpdateOK = 0
-        End If
+    '获取更新（延迟到启动渲染完成后，在后台线程执行网络请求）
+    Private Async Sub PrgGetUpdate()
+        Await Task.Delay(1200)
+        Await Task.Run(Sub()
+                           Try
+                               Dim Upstate As Boolean
+                               Upstate = CheckUpdate()
+                               If Upstate = True Then
+                                   Dim Getup As Integer
+                                   Getup = GetUpdate()
+                                   If Not Getup = 2 Then
+                                       My.Application.UpdateOK = 0
+                                   Else
+                                       My.Application.UpdateOK = 1
+                                       My.Application.UpdateTitle = Replace(My.Application.UpdateTitle, "{upver}", My.Application.UpdateVer)
+                                       My.Application.UpdateMsg = Replace(My.Application.UpdateMsg, "{upver}", My.Application.UpdateVer)
+                                       My.Application.UpdateTitle = Replace(My.Application.UpdateTitle, "{cuver}", My.Application.Info.Version.ToString)
+                                       My.Application.UpdateMsg = Replace(My.Application.UpdateMsg, "{cuver}", My.Application.Info.Version.ToString)
+                                   End If
+                               Else
+                                   My.Application.UpdateOK = 0
+                               End If
+                           Catch ex As Exception
+                               My.Application.UpdateOK = 0
+                           End Try
+                       End Sub)
     End Sub
 
     '检查更新
@@ -1123,6 +1131,8 @@ Class LockTimeWindow
     End Sub
     '主题
     Private Async Sub Themeb_Click(sender As Object, e As RoutedEventArgs)
+        '切换主题会重载资源并触发布局，暂停动画避免与主题更新争抢 UI 线程
+        StopMotionRendering()
         If ThemeManager.Current.ApplicationTheme = ApplicationTheme.Dark Then
             ThemeManager.Current.ApplicationTheme = ApplicationTheme.Light
             Themeb.Label = "浅色"
@@ -1159,6 +1169,8 @@ Class LockTimeWindow
                 Catch ex As Exception
                 End Try
             End If
+            SetUIBackground()
+            Dispatcher.BeginInvoke(DispatcherPriority.Render, New Action(AddressOf StartMotionRendering))
             Await Task.Delay(2000)
             If Themeb.Label = "浅色" Then
                 If My.Application.HideTextState = 0 Then
@@ -1208,6 +1220,8 @@ Class LockTimeWindow
                 End Try
             End If
 
+            SetUIBackground()
+            Dispatcher.BeginInvoke(DispatcherPriority.Render, New Action(AddressOf StartMotionRendering))
             Await Task.Delay(2000)
             If Themeb.Label = "深色" Then
                 If My.Application.HideTextState = 0 Then
