@@ -25,6 +25,7 @@
                 <RowDefinition></RowDefinition>
                 <RowDefinition></RowDefinition>
                 <RowDefinition></RowDefinition>
+                <RowDefinition></RowDefinition>
             </Grid.RowDefinitions>
 
             <ui:InfoBar Grid.Row="0"  x:Name="UpdateErrInfoBar" Severity="Warning" IsClosable="True" Margin="0,0,0,4"
@@ -58,9 +59,9 @@
                 </ui:SettingsExpander.Items>
             </ui:SettingsExpander>
 
-            <ui:HyperlinkButton Grid.Row="6" x:Name="AboutLockTime"  Margin="0,0,2,0" Content="关于时钟锁屏" />
-            <ui:HyperlinkButton Grid.Row="7" x:Name="CmdHelp"  Margin="0,0,2,0" Content="启动参数说明" />
-            <ui:HyperlinkButton Grid.Row="8" x:Name="BugReport" Margin="0,0,2,0" Content="反馈问题" />
+            <ui:HyperlinkButton Grid.Row="7" x:Name="AboutLockTime"  Margin="0,0,2,0" Content="关于时钟锁屏" />
+            <ui:HyperlinkButton Grid.Row="8" x:Name="CmdHelp"  Margin="0,0,2,0" Content="启动参数说明" />
+            <ui:HyperlinkButton Grid.Row="9" x:Name="BugReport" Margin="0,0,2,0" Content="反馈问题" />
 
             <ui:SettingsCard Grid.Row="4" Description="关闭后点击退出将直接退出，不再弹出确认对话框" Header="退出时确认" Margin="0,0,0,4" IsEnabled="True">
                 <ui:SettingsCard.HeaderIcon>
@@ -74,6 +75,16 @@
                     <ui:FontIcon Glyph="&#xe7c4;"/>
                 </ui:SettingsCard.HeaderIcon>
                 <ui:ToggleSwitch x:Name="ExitClickToggleSwitch" />
+            </ui:SettingsCard>
+
+            <ui:SettingsCard Grid.Row="6" Description="导出或导入全部持久化设置（主题、字体、颜色、位置、动态时间等）" Header="设置备份" Margin="0,0,0,4" IsEnabled="True">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe8b7;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="ExportSettingsButton" Content="导出" Margin="0,0,8,0" Click="ExportSettingsButton_Click" />
+                    <Button x:Name="ImportSettingsButton" Content="导入" Click="ImportSettingsButton_Click" />
+                </StackPanel>
             </ui:SettingsCard>
         </Grid>
     </ScrollViewer>

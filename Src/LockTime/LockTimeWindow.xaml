@@ -30,8 +30,8 @@
             <ColumnDefinition></ColumnDefinition>
             <ColumnDefinition></ColumnDefinition>
         </Grid.ColumnDefinitions>
-        <TextBlock Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="timelabel" HorizontalAlignment="Center" VerticalAlignment="Bottom" FontSize="96" FontFamily="Segoe UI Variable Display" TextAlignment="Center" />
-        <TextBlock Grid.Row="2" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="datelabel"  HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="36" TextAlignment="Center"  />
+        <TextBlock Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="timelabel" HorizontalAlignment="Center" VerticalAlignment="Bottom" FontSize="96" FontFamily="Segoe UI Variable Display" TextAlignment="Center" Typography.NumeralAlignment="Tabular" />
+        <TextBlock Grid.Row="2" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="datelabel"  HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="36" TextAlignment="Center" Typography.NumeralAlignment="Tabular" />
         <Canvas x:Name="MotionCanvas" Grid.Row="0" Grid.RowSpan="4" Grid.Column="0" Grid.ColumnSpan="2"
                 Panel.ZIndex="10" ClipToBounds="True" IsHitTestVisible="False" Visibility="Collapsed">
             <TextBlock x:Name="MotionLabel" Visibility="Collapsed"
@@ -42,7 +42,8 @@
                        FontStyle="{Binding FontStyle, ElementName=timelabel}"
                        FontWeight="{Binding FontWeight, ElementName=timelabel}"
                        Foreground="{Binding Foreground, ElementName=timelabel}"
-                       TextAlignment="Center" />
+                       TextAlignment="Center"
+                       Typography.NumeralAlignment="Tabular" />
             <TextBlock x:Name="MotionDateLabel" Visibility="Collapsed"
                        AutomationProperties.AutomationId="MotionDateLabel"
                        AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
@@ -51,7 +52,8 @@
                        FontStyle="{Binding FontStyle, ElementName=datelabel}"
                        FontWeight="{Binding FontWeight, ElementName=datelabel}"
                        Foreground="{Binding Foreground, ElementName=datelabel}"
-                       TextAlignment="Center" />
+                       TextAlignment="Center"
+                       Typography.NumeralAlignment="Tabular" />
         </Canvas>
         <ui:CommandBar x:Name="CommandBar1" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" DockPanel.Dock="Bottom">
             <ui:AppBarButton  x:Name="Exitb"  Label="退出" FontSize="24" VerticalAlignment="Bottom" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="Exitb_Click" ToolTipService.ToolTip="退出">

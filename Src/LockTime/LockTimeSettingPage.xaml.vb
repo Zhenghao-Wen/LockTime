@@ -114,6 +114,47 @@ Class LockTimeSettingPage
         My.Application.SettingsState = 1
     End Sub
 
+    '导出全部设置
+    Private Sub ExportSettingsButton_Click(sender As Object, e As RoutedEventArgs) Handles ExportSettingsButton.Click
+        Dim dialog As New Microsoft.Win32.SaveFileDialog()
+        dialog.Title = "导出 LockTime 设置"
+        dialog.Filter = "LockTime 设置 (*.json)|*.json|所有文件 (*.*)|*.*"
+        dialog.FileName = "LockTime-settings.json"
+        If dialog.ShowDialog() <> True Then Exit Sub
+
+        Try
+            SettingsBackup.ExportSettings(dialog.FileName)
+            MessageBox.Show("设置已导出。", "导出设置", MessageBoxButton.OK, MessageBoxImage.Information)
+        Catch ex As Exception
+            MessageBox.Show("导出失败：" & ex.Message, "导出设置", MessageBoxButton.OK, MessageBoxImage.Error)
+        End Try
+    End Sub
+
+    '导入设置
+    Private Sub ImportSettingsButton_Click(sender As Object, e As RoutedEventArgs) Handles ImportSettingsButton.Click
+        Dim dialog As New Microsoft.Win32.OpenFileDialog()
+        dialog.Title = "导入 LockTime 设置"
+        dialog.Filter = "LockTime 设置 (*.json)|*.json|所有文件 (*.*)|*.*"
+        If dialog.ShowDialog() <> True Then Exit Sub
+        If MessageBox.Show("导入会覆盖当前同名设置，是否继续？", "导入设置", MessageBoxButton.YesNo, MessageBoxImage.Question) <> MessageBoxResult.Yes Then Exit Sub
+
+        Try
+            SettingsBackup.ImportSettings(dialog.FileName)
+            If MessageBox.Show("设置导入成功。需要重启应用后全部生效，是否立即重启？", "导入设置", MessageBoxButton.YesNo, MessageBoxImage.Question) = MessageBoxResult.Yes Then
+                Try
+                    Process.Start(Process.GetCurrentProcess().MainModule.FileName)
+                    System.Windows.Application.Current.Shutdown()
+                Catch ex As Exception
+                    MessageBox.Show("自动重启失败，请手动重启应用：" & ex.Message, "导入设置", MessageBoxButton.OK, MessageBoxImage.Warning)
+                End Try
+            Else
+                My.Application.SettingsState = 1
+            End If
+        Catch ex As Exception
+            MessageBox.Show("导入失败：" & ex.Message, "导入设置", MessageBoxButton.OK, MessageBoxImage.Error)
+        End Try
+    End Sub
+
     '关闭退出确认时，点击非功能按钮区域直接退出
     Private Sub ExitClickToggleSwitch_Toggled(sender As Object, e As RoutedEventArgs) Handles ExitClickToggleSwitch.Toggled
         If ExitClickToggleSwitch.IsOn Then
