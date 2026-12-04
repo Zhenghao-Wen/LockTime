@@ -125,7 +125,7 @@ Class LockTimeWindow
         End If
     End Sub
 
-    '日期显示时整体下移 5%，避免时间+日期视觉重心偏高
+    '日期显示时整体下移 3%，避免时间+日期视觉重心偏高
     Private Sub UpdateContentOffset()
         Dim showDate As Boolean = Not String.IsNullOrWhiteSpace(My.Application.DateFormat)
         Dim contentHeight As Double = Grid1.ActualHeight
