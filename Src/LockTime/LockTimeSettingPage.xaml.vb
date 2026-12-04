@@ -59,6 +59,8 @@ Class LockTimeSettingPage
         Else
             ExitClickToggleSwitch.IsOn = False
         End If
+
+        FpsDebugToggleSwitch.IsOn = (My.Application.ShowFps = 1)
     End Sub
     '关于时钟锁屏
     Private Async Sub AboutLockTime_Click(sender As Object, e As RoutedEventArgs) Handles AboutLockTime.Click
@@ -153,6 +155,20 @@ Class LockTimeSettingPage
         Catch ex As Exception
             MessageBox.Show("导入失败：" & ex.Message, "导入设置", MessageBoxButton.OK, MessageBoxImage.Error)
         End Try
+    End Sub
+
+    '显示实际帧率（调试）
+    Private Sub FpsDebugToggleSwitch_Toggled(sender As Object, e As RoutedEventArgs) Handles FpsDebugToggleSwitch.Toggled
+        If FpsDebugToggleSwitch.IsOn Then
+            My.Application.ShowFps = 1
+        Else
+            My.Application.ShowFps = 0
+        End If
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ShowFps", My.Application.ShowFps, RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
+        My.Application.SettingsState = 1
     End Sub
 
     '关闭退出确认时，点击非功能按钮区域直接退出

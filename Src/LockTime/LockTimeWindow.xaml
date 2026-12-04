@@ -32,6 +32,10 @@
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="timelabel" HorizontalAlignment="Center" VerticalAlignment="Bottom" FontSize="96" FontFamily="Segoe UI Variable Display" TextAlignment="Center" Typography.NumeralAlignment="Tabular" />
         <TextBlock Grid.Row="2" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="datelabel"  HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="36" TextAlignment="Center" Typography.NumeralAlignment="Tabular" />
+        <TextBlock x:Name="FpsLabel" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                   Margin="12" FontFamily="Consolas" FontSize="16" Foreground="#FF66FF66" Text="-- FPS"
+                   Panel.ZIndex="100" IsHitTestVisible="False" Visibility="Collapsed"
+                   AutomationProperties.AutomationId="FpsLabel" />
         <Canvas x:Name="MotionCanvas" Grid.Row="0" Grid.RowSpan="4" Grid.Column="0" Grid.ColumnSpan="2"
                 Panel.ZIndex="10" ClipToBounds="True" IsHitTestVisible="False" Visibility="Collapsed">
             <TextBlock x:Name="MotionLabel" Visibility="Collapsed"

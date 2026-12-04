@@ -56,6 +56,9 @@ Class LockTimeWindow
     Dim MotionDateBaseY As Double '日期标签基准 Y
     Dim TimeContentOffset As New TranslateTransform '时间整体垂直偏移
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
+    Dim FpsFrameCount As Long
+    Dim FpsLastUpdate As New Stopwatch()
+    Dim FpsRenderingHooked As Boolean = False
 
     '屏保/预览模式
     Public ScreenSaverMode As Boolean = False
@@ -95,7 +98,7 @@ Class LockTimeWindow
         AddHandler UpSettingTimer.Tick, AddressOf UpSettingTimer_Tick '关联更新配置定时器事件
         AddHandler MyBase.Closing, AddressOf MainWindow_Closing '关联窗口关闭事件
 
-        '显示日期时，时间/日期整体下移 5% 内容高度
+        '显示日期时，时间/日期整体下移 3% 内容高度
         timelabel.RenderTransform = TimeContentOffset
         datelabel.RenderTransform = DateContentOffset
         UpdateContentOffset()
@@ -105,6 +108,7 @@ Class LockTimeWindow
         UpSettingTimer.Start()
         AppStartCmds(sender, e)  '处理启动命令行
         SetUIMotion()            '应用动态时间显示设置
+        SetUIDebugFps()          '应用帧率显示设置
 
         If ScreenSaverMode Then
             CommandBar1.Visibility = Visibility.Hidden
@@ -128,7 +132,7 @@ Class LockTimeWindow
         If contentHeight <= 0 Then contentHeight = Me.ActualHeight
         If contentHeight <= 0 Then contentHeight = 600
         Dim offset As Double = 0
-        If showDate Then offset = contentHeight * 0.05
+        If showDate Then offset = contentHeight * 0.03
         TimeContentOffset.Y = offset
         DateContentOffset.Y = offset
         MotionLayoutDirty = True
@@ -549,6 +553,16 @@ Class LockTimeWindow
             End Try
         End If
 
+        '显示实际帧率（调试）
+        My.Application.ShowFps = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ShowFps", -1)
+        If My.Application.ShowFps < 0 Or My.Application.ShowFps > 1 Then
+            My.Application.ShowFps = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ShowFps", 0, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+
         '动态时间显示
         My.Application.MotionStyle = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionStyle", -1)
         If My.Application.MotionStyle < 0 Or My.Application.MotionStyle > 2 Then
@@ -950,8 +964,43 @@ Class LockTimeWindow
         If MotionAppliedStyle = 1 OrElse MotionAppliedStyle = 2 Then MotionLayoutDirty = True
     End Sub
 
+    '显示/隐藏实际帧率并挂接渲染计数
+    Private Sub SetUIDebugFps()
+        If FpsLabel Is Nothing Then Exit Sub
+        If My.Application.ShowFps = 1 Then
+            FpsLabel.Visibility = Visibility.Visible
+            If Not FpsRenderingHooked Then
+                FpsFrameCount = 0
+                FpsLastUpdate.Restart()
+                AddHandler CompositionTarget.Rendering, AddressOf FpsRendering
+                FpsRenderingHooked = True
+            End If
+        Else
+            FpsLabel.Visibility = Visibility.Collapsed
+            If FpsRenderingHooked Then
+                RemoveHandler CompositionTarget.Rendering, AddressOf FpsRendering
+                FpsRenderingHooked = False
+            End If
+        End If
+    End Sub
+
+    Private Sub FpsRendering(sender As Object, e As EventArgs)
+        FpsFrameCount += 1
+        If FpsLastUpdate.ElapsedMilliseconds >= 1000 Then
+            Dim seconds As Double = FpsLastUpdate.Elapsed.TotalSeconds
+            Dim fps As Double = If(seconds > 0, FpsFrameCount / seconds, 0)
+            FpsLabel.Text = fps.ToString("0") & " FPS"
+            FpsFrameCount = 0
+            FpsLastUpdate.Restart()
+        End If
+    End Sub
+
     Private Sub MainWindow_Closed(sender As Object, e As EventArgs) Handles MyBase.Closed
         StopMotionRendering()
+        If FpsRenderingHooked Then
+            RemoveHandler CompositionTarget.Rendering, AddressOf FpsRendering
+            FpsRenderingHooked = False
+        End If
     End Sub
 
 #End Region
@@ -1148,6 +1197,7 @@ Class LockTimeWindow
             SetUIColor()
             SetUITopMost()
             SetUIMotion()
+            SetUIDebugFps()
             'If HideTextState = 1 Then
             '    Me.Dispatcher.Invoke(New HideTextStateSub(AddressOf SetUIText), 0)
             'Else
