@@ -9,39 +9,46 @@
       d:DesignHeight="300" d:DesignWidth="300"
       Title="LockTimeSettingPage" Loaded="Page_Loaded">
     <ScrollViewer Padding="20,0" VerticalScrollBarVisibility="Auto">
-    <Grid>
-          <Grid.RowDefinitions>
-                <RowDefinition></RowDefinition>
+        <StackPanel>
+            <ui:InfoBar x:Name="UpdateErrInfoBar" Severity="Warning" IsClosable="True" Margin="0,0,0,4"
+                        Title="" IsOpen="False" Message="" />
 
-                <RowDefinition></RowDefinition>
-              
-                <RowDefinition></RowDefinition>
-                <RowDefinition></RowDefinition>
-
-                <RowDefinition></RowDefinition>
-              
-                <RowDefinition></RowDefinition>
-
-                <RowDefinition></RowDefinition>
-                <RowDefinition></RowDefinition>
-                <RowDefinition></RowDefinition>
-                <RowDefinition></RowDefinition>
-                <RowDefinition></RowDefinition>
-            </Grid.RowDefinitions>
-
-            <ui:InfoBar Grid.Row="0"  x:Name="UpdateErrInfoBar" Severity="Warning" IsClosable="True" Margin="0,0,0,4"
-                Title="" IsOpen="False"
-                Message="">
-            </ui:InfoBar>
-
-            <ui:SettingsCard Grid.Row="1" Description="控制是否将程序窗口处于顶置状态" Margin="0,0,0,4" Header="始终顶置" IsEnabled="True">
+            <TextBlock Text="窗口与退出" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
+            <ui:SettingsCard Description="控制是否将程序窗口处于顶置状态" Margin="0,0,0,4" Header="始终顶置">
                 <ui:SettingsCard.HeaderIcon>
                     <ui:FontIcon Glyph="&#xe183;"/>
                 </ui:SettingsCard.HeaderIcon>
                 <ui:ToggleSwitch x:Name="TopMostTextToggleSwitch" />
             </ui:SettingsCard>
-        
-            <ui:SettingsExpander Grid.Row="2" Grid.RowSpan="2"  x:Name="UpdateSettingsCard"  Margin="0,0,0,4" Description="" Header="检查更新" IsEnabled="True">
+            <ui:SettingsCard Description="关闭后点击退出将直接退出，不再弹出确认对话框" Header="退出时确认" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe711;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <ui:ToggleSwitch x:Name="ExitConfirmToggleSwitch" />
+            </ui:SettingsCard>
+            <ui:SettingsCard x:Name="ExitClickCard" Description="仅在关闭“退出时确认”后生效；点击屏幕除底部功能按钮外的任意位置立即退出" Header="点击任意位置退出" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe7c4;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <ui:ToggleSwitch x:Name="ExitClickToggleSwitch" />
+            </ui:SettingsCard>
+
+            <TextBlock Text="时间位置" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
+            <ui:SettingsCard Description="设置时间与日期的显示位置；作为系统屏保时也可在此调整" Header="时间位置" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe8a0;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="TimePositionComboBox" Width="160" SelectionChanged="TimePositionComboBox_SelectionChanged">
+                    <ComboBoxItem Content="居中" />
+                    <ComboBoxItem Content="靠左" />
+                    <ComboBoxItem Content="靠右" />
+                    <ComboBoxItem Content="顶部" />
+                    <ComboBoxItem Content="底部" />
+                </ComboBox>
+            </ui:SettingsCard>
+
+            <TextBlock Text="更新" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
+            <ui:SettingsExpander x:Name="UpdateSettingsCard" Margin="0,0,0,4" Header="检查更新">
                 <ui:SettingsExpander.HeaderIcon>
                     <ui:FontIcon Glyph="&#xe895;"/>
                 </ui:SettingsExpander.HeaderIcon>
@@ -52,48 +59,35 @@
                     </Grid.ColumnDefinitions>
                     <ui:ProgressRing Grid.Column="0" x:Name="ProgressRing1" Value="0" IsActive="False" IsIndeterminate="False" Margin="4,0,0,0"/>
                     <Button Grid.Column="1" x:Name="CheckUpdateButton" Content="检查更新" Margin="4,0,0,0" Click="CheckUpdateButton_Click"/>
-                </Grid> 
+                </Grid>
                 <ui:SettingsExpander.Items>
-                    <ui:SettingsCard Description="" Header="在启动时检查更新" IsEnabled="True">
+                    <ui:SettingsCard Description="启动时在后台检查新版本，默认关闭" Header="在启动时检查更新">
                         <ui:ToggleSwitch x:Name="CheckUpdateOp" />
                     </ui:SettingsCard>
                 </ui:SettingsExpander.Items>
             </ui:SettingsExpander>
 
-            <ui:HyperlinkButton Grid.Row="8" x:Name="AboutLockTime"  Margin="0,0,2,0" Content="关于时钟锁屏" />
-            <ui:HyperlinkButton Grid.Row="9" x:Name="CmdHelp"  Margin="0,0,2,0" Content="启动参数说明" />
-            <ui:HyperlinkButton Grid.Row="10" x:Name="BugReport" Margin="0,0,2,0" Content="反馈问题" />
-
-            <ui:SettingsCard Grid.Row="4" Description="关闭后点击退出将直接退出，不再弹出确认对话框" Header="退出时确认" Margin="0,0,0,4" IsEnabled="True">
+            <TextBlock Text="备份与调试" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
+            <ui:SettingsCard Description="导出或导入全部持久化设置（主题、字体、颜色、位置、动态时间等）" Header="设置备份" Margin="0,0,0,4">
                 <ui:SettingsCard.HeaderIcon>
-                    <ui:FontIcon Glyph="&#xe711;"/>
+                    <ui:FontIcon Glyph="&#xe8b7;"/>
                 </ui:SettingsCard.HeaderIcon>
-                <ui:ToggleSwitch x:Name="ExitConfirmToggleSwitch" />
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="ExportSettingsButton" Content="导出" Margin="0,0,8,0" />
+                    <Button x:Name="ImportSettingsButton" Content="导入" />
+                </StackPanel>
             </ui:SettingsCard>
-
-            <ui:SettingsCard Grid.Row="5" x:Name="ExitClickCard" Description="仅在关闭“退出时确认”后生效；点击屏幕除底部功能按钮外的任意位置立即退出" Header="点击任意位置退出" Margin="0,0,0,4" IsEnabled="True">
-                <ui:SettingsCard.HeaderIcon>
-                    <ui:FontIcon Glyph="&#xe7c4;"/>
-                </ui:SettingsCard.HeaderIcon>
-                <ui:ToggleSwitch x:Name="ExitClickToggleSwitch" />
-            </ui:SettingsCard>
-
-            <ui:SettingsCard Grid.Row="7" Description="在屏幕左上角显示实际渲染帧率，仅用于调试" Header="显示实际帧率（调试）" Margin="0,0,0,4" IsEnabled="True">
+            <ui:SettingsCard Description="在屏幕左上角显示应用实际更新帧率（非显示器刷新率），仅用于调试" Header="显示应用帧率（调试）" Margin="0,0,0,4">
                 <ui:SettingsCard.HeaderIcon>
                     <ui:FontIcon Glyph="&#xe9d9;"/>
                 </ui:SettingsCard.HeaderIcon>
                 <ui:ToggleSwitch x:Name="FpsDebugToggleSwitch" />
             </ui:SettingsCard>
 
-            <ui:SettingsCard Grid.Row="6" Description="导出或导入全部持久化设置（主题、字体、颜色、位置、动态时间等）" Header="设置备份" Margin="0,0,0,4" IsEnabled="True">
-                <ui:SettingsCard.HeaderIcon>
-                    <ui:FontIcon Glyph="&#xe8b7;"/>
-                </ui:SettingsCard.HeaderIcon>
-                <StackPanel Orientation="Horizontal">
-                    <Button x:Name="ExportSettingsButton" Content="导出" Margin="0,0,8,0" Click="ExportSettingsButton_Click" />
-                    <Button x:Name="ImportSettingsButton" Content="导入" Click="ImportSettingsButton_Click" />
-                </StackPanel>
-            </ui:SettingsCard>
-        </Grid>
+            <TextBlock Text="关于" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
+            <ui:HyperlinkButton x:Name="AboutLockTime" Margin="0,0,2,0" Content="关于时钟锁屏" />
+            <ui:HyperlinkButton x:Name="CmdHelp" Margin="0,0,2,0" Content="启动参数说明" />
+            <ui:HyperlinkButton x:Name="BugReport" Margin="0,0,2,0" Content="反馈问题" />
+        </StackPanel>
     </ScrollViewer>
 </Page>

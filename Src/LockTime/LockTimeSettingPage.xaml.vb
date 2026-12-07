@@ -61,6 +61,18 @@ Class LockTimeSettingPage
         End If
 
         FpsDebugToggleSwitch.IsOn = (My.Application.ShowFps = 1)
+        TimePositionComboBox.SelectedIndex = My.Application.TimePosition
+    End Sub
+
+    '时间位置（也适用于系统屏保）
+    Private Sub TimePositionComboBox_SelectionChanged(sender As Object, e As SelectionChangedEventArgs) Handles TimePositionComboBox.SelectionChanged
+        If TimePositionComboBox.SelectedIndex < 0 OrElse TimePositionComboBox.SelectedIndex > 4 Then Exit Sub
+        My.Application.TimePosition = TimePositionComboBox.SelectedIndex
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimePosition", My.Application.TimePosition, RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
+        My.Application.SettingsState = 1
     End Sub
     '关于时钟锁屏
     Private Async Sub AboutLockTime_Click(sender As Object, e As RoutedEventArgs) Handles AboutLockTime.Click

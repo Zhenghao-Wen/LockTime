@@ -58,7 +58,6 @@ Class LockTimeWindow
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
     Dim FpsFrameCount As Long
     Dim FpsLastUpdate As New Stopwatch()
-    Dim FpsRenderingHooked As Boolean = False
 
     '屏保/预览模式
     Public ScreenSaverMode As Boolean = False
@@ -234,6 +233,8 @@ Class LockTimeWindow
         If SetWin = 0 Then
             Me.WindowStyle = WindowStyle.None
             Me.WindowState = WindowState.Maximized
+            Me.Topmost = True
+            ForceFullscreenBounds()
         End If
     End Sub
 #End Region
@@ -536,9 +537,9 @@ Class LockTimeWindow
         '自动更新
         My.Application.UpdateSetting = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "AutoGetUpdate", -1)
         If My.Application.UpdateSetting < 0 Or My.Application.UpdateSetting > 1 Then
-            My.Application.UpdateSetting = 1
+            My.Application.UpdateSetting = 0
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "AutoGetUpdate", 1, RegistryValueKind.DWord)
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "AutoGetUpdate", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If
@@ -911,6 +912,25 @@ Class LockTimeWindow
     End Sub
 
     '使用 CompositionTarget.Rendering 与显示器刷新同步，避免 DispatcherTimer 抖动
+    '强制窗口覆盖整个显示器（包括 Win7 任务栏）
+    Private Sub ForceFullscreenBounds()
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, New Action(
+            Sub()
+                Try
+                    Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
+                    If handle = IntPtr.Zero Then Exit Sub
+                    Dim bounds As System.Drawing.Rectangle = System.Windows.Forms.Screen.FromHandle(handle).Bounds
+                    Dim HWND_TOPMOST As New IntPtr(-1)
+                    SetWindowPos(handle, HWND_TOPMOST, bounds.Left, bounds.Top, bounds.Width, bounds.Height, &H40 Or &H20)
+                Catch ex As Exception
+                End Try
+            End Sub))
+    End Sub
+
+    <DllImport("user32.dll")>
+    Private Shared Function SetWindowPos(hWnd As IntPtr, hWndInsertAfter As IntPtr, X As Integer, Y As Integer, cx As Integer, cy As Integer, uFlags As Integer) As Boolean
+    End Function
+
     Private Sub StartMotionRendering()
         If MotionAppliedStyle <> 1 AndAlso MotionAppliedStyle <> 2 Then Exit Sub
         If Not MotionRenderingHooked Then
@@ -953,6 +973,7 @@ Class LockTimeWindow
         If speed < 20 Then speed = 240
         MotionDistance += speed * dt
         UpdateMotionPosition()
+        CountAppFrame()
     End Sub
 
     '布局/尺寸变化时才刷新基准信息
@@ -964,32 +985,30 @@ Class LockTimeWindow
         If MotionAppliedStyle = 1 OrElse MotionAppliedStyle = 2 Then MotionLayoutDirty = True
     End Sub
 
-    '显示/隐藏实际帧率并挂接渲染计数
+    '显示/隐藏应用帧率；统计应用实际更新次数，而不是显示器刷新率
     Private Sub SetUIDebugFps()
         If FpsLabel Is Nothing Then Exit Sub
         If My.Application.ShowFps = 1 Then
             FpsLabel.Visibility = Visibility.Visible
-            If Not FpsRenderingHooked Then
+            If Not FpsLastUpdate.IsRunning Then
                 FpsFrameCount = 0
                 FpsLastUpdate.Restart()
-                AddHandler CompositionTarget.Rendering, AddressOf FpsRendering
-                FpsRenderingHooked = True
+                FpsLabel.Text = "应用 -- FPS"
             End If
         Else
             FpsLabel.Visibility = Visibility.Collapsed
-            If FpsRenderingHooked Then
-                RemoveHandler CompositionTarget.Rendering, AddressOf FpsRendering
-                FpsRenderingHooked = False
-            End If
+            FpsLastUpdate.Stop()
         End If
     End Sub
 
-    Private Sub FpsRendering(sender As Object, e As EventArgs)
+    '每次应用实际更新画面（动态时间帧或时钟秒跳）调用一次
+    Private Sub CountAppFrame()
+        If My.Application.ShowFps <> 1 Then Exit Sub
         FpsFrameCount += 1
         If FpsLastUpdate.ElapsedMilliseconds >= 1000 Then
             Dim seconds As Double = FpsLastUpdate.Elapsed.TotalSeconds
             Dim fps As Double = If(seconds > 0, FpsFrameCount / seconds, 0)
-            FpsLabel.Text = fps.ToString("0") & " FPS"
+            FpsLabel.Text = "应用 " & fps.ToString("0") & " FPS"
             FpsFrameCount = 0
             FpsLastUpdate.Restart()
         End If
@@ -997,10 +1016,6 @@ Class LockTimeWindow
 
     Private Sub MainWindow_Closed(sender As Object, e As EventArgs) Handles MyBase.Closed
         StopMotionRendering()
-        If FpsRenderingHooked Then
-            RemoveHandler CompositionTarget.Rendering, AddressOf FpsRendering
-            FpsRenderingHooked = False
-        End If
     End Sub
 
 #End Region
@@ -1185,6 +1200,7 @@ Class LockTimeWindow
             MotionTextDirty = True
             UpdateMotionText()
         End If
+        If My.Application.MotionStyle = 0 Then CountAppFrame()
         a = Nothing
         aa = Nothing
     End Sub
@@ -1196,6 +1212,7 @@ Class LockTimeWindow
             SetUIFont()
             SetUIColor()
             SetUITopMost()
+            ApplyTimePosition(My.Application.TimePosition)
             SetUIMotion()
             SetUIDebugFps()
             'If HideTextState = 1 Then
@@ -1364,6 +1381,7 @@ Class LockTimeWindow
             Primitives.TitleBar.SetHeight(Me, 36)
             Me.WindowStyle = WindowStyle.SingleBorderWindow
             Me.WindowState = WindowState.Normal
+            Me.Topmost = (My.Application.AppTopMost = 1)
             If My.Application.HideTextState = 0 Then
                 Me.Windowb.Label = "全屏"
             Else
@@ -1389,6 +1407,8 @@ Class LockTimeWindow
             Primitives.TitleBar.SetHeight(Me, 0)
             Me.WindowStyle = WindowStyle.None
             Me.WindowState = WindowState.Maximized
+            Me.Topmost = True
+            ForceFullscreenBounds()
             If My.Application.HideTextState = 0 Then
                 Me.Windowb.Label = "窗口"
             Else
