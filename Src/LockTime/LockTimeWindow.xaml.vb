@@ -58,6 +58,8 @@ Class LockTimeWindow
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
     Dim FpsFrameCount As Long
     Dim FpsLastUpdate As New Stopwatch()
+    Dim MotionLastTimeX As Double = Double.NaN
+    Dim MotionLastDateX As Double = Double.NaN
 
     '屏保/预览模式
     Public ScreenSaverMode As Boolean = False
@@ -106,22 +108,38 @@ Class LockTimeWindow
         Timer1.Start()
         UpSettingTimer.Start()
         AppStartCmds(sender, e)  '处理启动命令行
-        SetUIMotion()            '应用动态时间显示设置
-        SetUIDebugFps()          '应用帧率显示设置
 
         If ScreenSaverMode Then
             CommandBar1.Visibility = Visibility.Hidden
             Me.Cursor = System.Windows.Input.Cursors.None
-            ScreenSaverStart = DateTime.Now
-            AddHandler Me.PreviewMouseMove, AddressOf ScreenSaverMouseMove
-            AddHandler Me.PreviewMouseDown, AddressOf ScreenSaverMouseDown
-            AddHandler Me.PreviewKeyDown, AddressOf ScreenSaverKeyDown
         End If
+
+        '等全屏边界和布局完成后再初始化动态时间，避免先按 800x600 计算导致瞬移
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, New Action(AddressOf CompleteInitialLayout))
 
         If My.Application.UpdateSetting = 1 AndAlso Not ScreenSaverMode Then
             '延迟执行，避免更新检查阻塞首帧渲染
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, New Action(AddressOf PrgGetUpdate))
         End If
+    End Sub
+
+    '首帧准备：先确定实际窗口尺寸，再计算动态时间基准，最后显示屏保窗口
+    Private Sub CompleteInitialLayout()
+        Try
+            If Me.WindowStyle = WindowStyle.None Then ApplyFullscreenBoundsNow()
+            UpdateLayout()
+            SetUIMotion()
+            SetUIDebugFps()
+            If ScreenSaverMode Then
+                Me.Opacity = 1
+                ScreenSaverStart = DateTime.Now
+                AddHandler Me.PreviewMouseMove, AddressOf ScreenSaverMouseMove
+                AddHandler Me.PreviewMouseDown, AddressOf ScreenSaverMouseDown
+                AddHandler Me.PreviewKeyDown, AddressOf ScreenSaverKeyDown
+            End If
+        Catch ex As Exception
+            If ScreenSaverMode Then Me.Opacity = 1
+        End Try
     End Sub
 
     '日期显示时整体下移 3%，避免时间+日期视觉重心偏高
@@ -757,6 +775,8 @@ Class LockTimeWindow
             MotionClipRect = System.Windows.Rect.Empty
             MotionTimeTransform.X = 0
             MotionDateTransform.X = 0
+            MotionLastTimeX = Double.NaN
+            MotionLastDateX = Double.NaN
             MotionLabel.Visibility = Visibility.Collapsed
             MotionDateLabel.Visibility = Visibility.Collapsed
             MotionLabel.CacheMode = Nothing
@@ -824,13 +844,13 @@ Class LockTimeWindow
     End Sub
 
     '刷新动态时间和日期位置（只更新渲染变换）
-    Private Sub UpdateMotionPosition()
-        If MotionCanvas.Visibility <> Visibility.Visible Then Exit Sub
-        If Not MotionCanvas.IsLoaded Then Exit Sub
+    Private Function UpdateMotionPosition() As Boolean
+        If MotionCanvas.Visibility <> Visibility.Visible Then Return False
+        If Not MotionCanvas.IsLoaded Then Return False
         If MotionTextDirty Then UpdateMotionText()
         If MotionLayoutDirty Then RefreshMotionLayout()
-        If MotionLayoutDirty Then Exit Sub
-        If MotionTimeTextWidth <= 0 OrElse MotionDateTextWidth <= 0 Then Exit Sub
+        If MotionLayoutDirty Then Return False
+        If MotionTimeTextWidth <= 0 OrElse MotionDateTextWidth <= 0 Then Return False
 
         Dim slot As System.Windows.Rect = MotionSlotRect
         Dim timeWidth As Double = MotionTimeTextWidth
@@ -840,7 +860,7 @@ Class LockTimeWindow
 
         If My.Application.MotionStyle = 1 Then
             Dim travel As Double = slot.Width + timeWidth
-            If travel <= 0 Then Exit Sub
+            If travel <= 0 Then Return False
             Dim distance As Double = MotionDistance - Math.Floor(MotionDistance / travel) * travel
             Dim localX As Double
             If My.Application.MotionDirection = 1 Then
@@ -878,9 +898,15 @@ Class LockTimeWindow
         End If
 
         targetDateX = targetTimeX + (timeWidth - dateWidth) / 2
+        Dim changed As Boolean = Double.IsNaN(MotionLastTimeX) OrElse
+                                 Math.Abs(targetTimeX - MotionLastTimeX) > 0.01 OrElse
+                                 Math.Abs(targetDateX - MotionLastDateX) > 0.01
         MotionTimeTransform.X = targetTimeX
         MotionDateTransform.X = targetDateX
-    End Sub
+        MotionLastTimeX = targetTimeX
+        MotionLastDateX = targetDateX
+        Return changed
+    End Function
 
     '同步动态时间和日期的显示文本
     Private Sub UpdateMotionText()
@@ -913,18 +939,19 @@ Class LockTimeWindow
 
     '使用 CompositionTarget.Rendering 与显示器刷新同步，避免 DispatcherTimer 抖动
     '强制窗口覆盖整个显示器（包括 Win7 任务栏）
+    Private Sub ApplyFullscreenBoundsNow()
+        Try
+            Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
+            If handle = IntPtr.Zero Then Exit Sub
+            Dim bounds As System.Drawing.Rectangle = System.Windows.Forms.Screen.FromHandle(handle).Bounds
+            Dim HWND_TOPMOST As New IntPtr(-1)
+            SetWindowPos(handle, HWND_TOPMOST, bounds.Left, bounds.Top, bounds.Width, bounds.Height, &H40 Or &H20)
+        Catch ex As Exception
+        End Try
+    End Sub
+
     Private Sub ForceFullscreenBounds()
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, New Action(
-            Sub()
-                Try
-                    Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
-                    If handle = IntPtr.Zero Then Exit Sub
-                    Dim bounds As System.Drawing.Rectangle = System.Windows.Forms.Screen.FromHandle(handle).Bounds
-                    Dim HWND_TOPMOST As New IntPtr(-1)
-                    SetWindowPos(handle, HWND_TOPMOST, bounds.Left, bounds.Top, bounds.Width, bounds.Height, &H40 Or &H20)
-                Catch ex As Exception
-                End Try
-            End Sub))
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, New Action(AddressOf ApplyFullscreenBoundsNow))
     End Sub
 
     <DllImport("user32.dll")>
@@ -972,8 +999,7 @@ Class LockTimeWindow
         Dim speed As Double = My.Application.MotionSpeed
         If speed < 20 Then speed = 240
         MotionDistance += speed * dt
-        UpdateMotionPosition()
-        CountAppFrame()
+        If UpdateMotionPosition() Then CountAppFrame()
     End Sub
 
     '布局/尺寸变化时才刷新基准信息
@@ -985,15 +1011,20 @@ Class LockTimeWindow
         If MotionAppliedStyle = 1 OrElse MotionAppliedStyle = 2 Then MotionLayoutDirty = True
     End Sub
 
-    '显示/隐藏应用帧率；统计应用实际更新次数，而不是显示器刷新率
+    '显示/隐藏动态时间实际渲染帧率，而不是显示器刷新率
     Private Sub SetUIDebugFps()
         If FpsLabel Is Nothing Then Exit Sub
         If My.Application.ShowFps = 1 Then
             FpsLabel.Visibility = Visibility.Visible
-            If Not FpsLastUpdate.IsRunning Then
-                FpsFrameCount = 0
-                FpsLastUpdate.Restart()
-                FpsLabel.Text = "应用 -- FPS"
+            If My.Application.MotionStyle = 0 Then
+                FpsLastUpdate.Stop()
+                FpsLabel.Text = "动态未启用"
+            Else
+                If Not FpsLastUpdate.IsRunning Then
+                    FpsFrameCount = 0
+                    FpsLastUpdate.Restart()
+                    FpsLabel.Text = "动态 -- FPS"
+                End If
             End If
         Else
             FpsLabel.Visibility = Visibility.Collapsed
@@ -1001,14 +1032,14 @@ Class LockTimeWindow
         End If
     End Sub
 
-    '每次应用实际更新画面（动态时间帧或时钟秒跳）调用一次
+    '动态时间实际改变了渲染位置才算一帧
     Private Sub CountAppFrame()
-        If My.Application.ShowFps <> 1 Then Exit Sub
+        If My.Application.ShowFps <> 1 OrElse My.Application.MotionStyle = 0 Then Exit Sub
         FpsFrameCount += 1
         If FpsLastUpdate.ElapsedMilliseconds >= 1000 Then
             Dim seconds As Double = FpsLastUpdate.Elapsed.TotalSeconds
             Dim fps As Double = If(seconds > 0, FpsFrameCount / seconds, 0)
-            FpsLabel.Text = "应用 " & fps.ToString("0") & " FPS"
+            FpsLabel.Text = "动态 " & fps.ToString("0") & " FPS"
             FpsFrameCount = 0
             FpsLastUpdate.Restart()
         End If
@@ -1200,7 +1231,6 @@ Class LockTimeWindow
             MotionTextDirty = True
             UpdateMotionText()
         End If
-        If My.Application.MotionStyle = 0 Then CountAppFrame()
         a = Nothing
         aa = Nothing
     End Sub

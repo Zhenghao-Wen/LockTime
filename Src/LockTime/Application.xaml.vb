@@ -80,6 +80,18 @@ Class Application
             Case 1
                 Dim saver As New LockTimeWindow()
                 saver.ScreenSaverMode = True
+                '先离屏隐藏，等全屏布局和动态时间位置准备好后再显示，避免白屏和瞬移
+                saver.WindowStyle = WindowStyle.None
+                saver.WindowState = WindowState.Normal
+                saver.ResizeMode = ResizeMode.NoResize
+                saver.ShowInTaskbar = False
+                saver.Topmost = True
+                saver.WindowStartupLocation = WindowStartupLocation.Manual
+                saver.Opacity = 0
+                saver.Left = -10000
+                saver.Top = -10000
+                saver.Width = 320
+                saver.Height = 240
                 saver.Show()
             Case 2
                 '先加载一次设置，再打开独立设置窗口
