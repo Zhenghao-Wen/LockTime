@@ -77,7 +77,7 @@
                     <Button x:Name="ImportSettingsButton" Content="导入" />
                 </StackPanel>
             </ui:SettingsCard>
-            <ui:SettingsCard Description="在屏幕左上角显示应用实际更新帧率（非显示器刷新率），仅用于调试" Header="显示应用帧率（调试）" Margin="0,0,0,4">
+            <ui:SettingsCard Description="在屏幕左上角显示动态时间实际渲染帧率（非显示器刷新率），仅用于调试" Header="显示应用帧率（调试）" Margin="0,0,0,4">
                 <ui:SettingsCard.HeaderIcon>
                     <ui:FontIcon Glyph="&#xe9d9;"/>
                 </ui:SettingsCard.HeaderIcon>
