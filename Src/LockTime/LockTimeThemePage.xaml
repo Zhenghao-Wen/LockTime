@@ -8,7 +8,7 @@
       mc:Ignorable="d" 
       d:DesignHeight="300" d:DesignWidth="300"
       Title="LockTimeThemePage" Loaded="Page_Loaded">
-    <ScrollViewer Padding="20,0" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer Padding="20,0" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
     <Grid>
         <Grid.RowDefinitions>
                 <RowDefinition></RowDefinition>
@@ -85,7 +85,7 @@
                         </ComboBox>
                     </ui:SettingsCard>
                     <ui:SettingsCard ContentAlignment="Left">
-                        <ScrollViewer Padding="20,0" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer Padding="20,0" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                             <TextBlock x:Name="TimeFontStylePreview" Text="1234567890" HorizontalAlignment="Center" TextAlignment="Center" />
                         </ScrollViewer>
                     </ui:SettingsCard>
@@ -130,7 +130,7 @@
                         </ComboBox>
                     </ui:SettingsCard>
                     <ui:SettingsCard ContentAlignment="Left">
-                        <ScrollViewer Padding="20,0"  VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer Padding="20,0"  VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                             <TextBlock x:Name="DateFontStylePreview" Text="The quick brown fox jump over the lazy dog.&#13;&#10;一只敏捷的棕色狐狸跳过一只懒惰的狗" HorizontalAlignment="Center" TextAlignment="Center" />
                         </ScrollViewer>
                     </ui:SettingsCard>
