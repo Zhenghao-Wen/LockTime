@@ -158,7 +158,6 @@ Class LockTimeThemePage
             Case 0 : MotionFpsComboBox.SelectedIndex = 4
             Case Else : MotionFpsComboBox.SelectedIndex = 1
         End Select
-        MotionCacheToggleSwitch.IsOn = (My.Application.MotionTextCache = 1)
         MotionInitializing = False
         UpdateMotionControls()
 
@@ -602,7 +601,6 @@ Class LockTimeThemePage
         MotionSpeedSlider.IsEnabled = (style <> 0)
         MotionMarginSlider.IsEnabled = (style = 2)
         MotionFpsComboBox.IsEnabled = (style <> 0)
-        MotionCacheToggleSwitch.IsEnabled = (style <> 0)
         MotionSpeedText.Text = CInt(Math.Round(My.Application.MotionSpeed)).ToString & " 像素/秒"
         MotionMarginText.Text = CInt(Math.Round(My.Application.MotionMargin)).ToString & " 像素"
     End Sub
@@ -627,10 +625,6 @@ Class LockTimeThemePage
         End Try
         Try
             My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionFps", My.Application.MotionFps, RegistryValueKind.DWord)
-        Catch ex As Exception
-        End Try
-        Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionTextCache", My.Application.MotionTextCache, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -682,17 +676,6 @@ Class LockTimeThemePage
         SaveMotionSettings()
     End Sub
 
-    '动态文字位图缓存（实验）
-    Private Sub MotionCacheToggleSwitch_Toggled(sender As Object, e As RoutedEventArgs) Handles MotionCacheToggleSwitch.Toggled
-        If MotionInitializing Then Exit Sub
-        If MotionCacheToggleSwitch.IsOn Then
-            My.Application.MotionTextCache = 1
-        Else
-            My.Application.MotionTextCache = 0
-        End If
-        SaveMotionSettings()
-    End Sub
-
     '恢复动态时间显示默认值
     Private Sub ResetMotionButton_Click(sender As Object, e As RoutedEventArgs) Handles ResetMotionButton.Click
         MotionInitializing = True
@@ -701,7 +684,6 @@ Class LockTimeThemePage
         MotionSpeedSlider.Value = 240
         MotionMarginSlider.Value = 120
         MotionFpsComboBox.SelectedIndex = 1
-        MotionCacheToggleSwitch.IsOn = False
         MotionInitializing = False
 
         My.Application.MotionStyle = 0
@@ -709,7 +691,6 @@ Class LockTimeThemePage
         My.Application.MotionSpeed = 240
         My.Application.MotionMargin = 120
         My.Application.MotionFps = 60
-        My.Application.MotionTextCache = 0
         UpdateMotionControls()
         SaveMotionSettings()
     End Sub

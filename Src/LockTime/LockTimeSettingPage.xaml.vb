@@ -26,11 +26,14 @@
 '\*****************************************************/
 Imports System.Net
 Imports System.Windows.Threading
+Imports iNKORE.UI.WPF.Modern
 Imports iNKORE.UI.WPF.Modern.Controls
 Imports Microsoft.Win32
 Imports Newtonsoft.Json.Linq
 
 Class LockTimeSettingPage
+    Private InitializingAppearance As Boolean = False
+
     Private Sub Page_Loaded(sender As Object, e As RoutedEventArgs)
         'AboutCard.Header = "时钟锁屏"
         'VersionText.Text = My.Application.Info.Version.ToString
@@ -62,6 +65,116 @@ Class LockTimeSettingPage
 
         FpsDebugToggleSwitch.IsOn = (My.Application.ShowFps = 1)
         TimePositionComboBox.SelectedIndex = My.Application.TimePosition
+
+        '外观设置初始化
+        InitializingAppearance = True
+        If ThemeManager.Current.ApplicationTheme = ApplicationTheme.Dark Then
+            ThemeComboBox.SelectedIndex = 1
+        Else
+            ThemeComboBox.SelectedIndex = 0
+        End If
+        Dim backgroundName As String = Convert.ToString(My.Computer.Registry.GetValue(
+            "HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Background", "Acrylic"))
+        Select Case backgroundName.ToLowerInvariant()
+            Case "mica" : BackgroundComboBox.SelectedIndex = 0
+            Case "tabbed" : BackgroundComboBox.SelectedIndex = 2
+            Case "acrylic10" : BackgroundComboBox.SelectedIndex = 3
+            Case "acrylic11" : BackgroundComboBox.SelectedIndex = 4
+            Case "none" : BackgroundComboBox.SelectedIndex = 5
+            Case Else : BackgroundComboBox.SelectedIndex = 1
+        End Select
+        InitializingAppearance = False
+    End Sub
+
+    '单独调整界面主题
+    Private Sub ThemeComboBox_SelectionChanged(sender As Object, e As SelectionChangedEventArgs)
+        If InitializingAppearance Then Exit Sub
+        Dim target As ApplicationTheme
+        If ThemeComboBox.SelectedIndex = 1 Then
+            target = ApplicationTheme.Dark
+        Else
+            target = ApplicationTheme.Light
+        End If
+        If ThemeManager.Current.ApplicationTheme = target Then Exit Sub
+
+        ThemeManager.Current.ApplicationTheme = target
+        '与工具栏切换保持一致：纯白/纯黑文字在主题切换时自动反转
+        If target = ApplicationTheme.Light Then
+            If IsColor(My.Application.TimeColor, 255, 255, 255) Then SetTimeColor(System.Drawing.Color.FromArgb(0, 0, 0))
+            If IsColor(My.Application.DateColor, 255, 255, 255) Then SetDateColor(System.Drawing.Color.FromArgb(0, 0, 0))
+        Else
+            If IsColor(My.Application.TimeColor, 0, 0, 0) Then SetTimeColor(System.Drawing.Color.FromArgb(255, 255, 255))
+            If IsColor(My.Application.DateColor, 0, 0, 0) Then SetDateColor(System.Drawing.Color.FromArgb(255, 255, 255))
+        End If
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Theme",
+                                          If(target = ApplicationTheme.Dark, "Dark", "Light"), RegistryValueKind.String)
+        Catch ex As Exception
+        End Try
+        My.Application.SettingsState = 1
+    End Sub
+
+    '单独调整背景效果
+    Private Sub BackgroundComboBox_SelectionChanged(sender As Object, e As SelectionChangedEventArgs)
+        If InitializingAppearance Then Exit Sub
+        Dim names As String() = {"Mica", "Acrylic", "Tabbed", "Acrylic10", "Acrylic11", "None"}
+        If BackgroundComboBox.SelectedIndex < 0 OrElse BackgroundComboBox.SelectedIndex >= names.Length Then Exit Sub
+        Dim name As String = names(BackgroundComboBox.SelectedIndex)
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Background", name, RegistryValueKind.String)
+        Catch ex As Exception
+        End Try
+        Dim main As LockTimeWindow = TryCast(Me.Owner, LockTimeWindow)
+        If main IsNot Nothing Then main.ApplyBackdropByName(name)
+        My.Application.SettingsState = 1
+    End Sub
+
+    '设置时间文字颜色
+    Private Sub SettingTimeColorButton_Click(sender As Object, e As RoutedEventArgs) Handles SettingTimeColorButton.Click
+        Using dialog As New System.Windows.Forms.ColorDialog()
+            dialog.FullOpen = True
+            dialog.Color = My.Application.TimeColor
+            If dialog.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
+                SetTimeColor(dialog.Color)
+                My.Application.SettingsState = 1
+            End If
+        End Using
+    End Sub
+
+    '设置日期文字颜色
+    Private Sub SettingDateColorButton_Click(sender As Object, e As RoutedEventArgs) Handles SettingDateColorButton.Click
+        Using dialog As New System.Windows.Forms.ColorDialog()
+            dialog.FullOpen = True
+            dialog.Color = My.Application.DateColor
+            If dialog.ShowDialog() = System.Windows.Forms.DialogResult.OK Then
+                SetDateColor(dialog.Color)
+                My.Application.SettingsState = 1
+            End If
+        End Using
+    End Sub
+
+    Private Shared Function IsColor(color As System.Drawing.Color, r As Integer, g As Integer, b As Integer) As Boolean
+        Return color.R = r AndAlso color.G = g AndAlso color.B = b
+    End Function
+
+    Private Sub SetTimeColor(color As System.Drawing.Color)
+        My.Application.TimeColor = color
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", color.R, RegistryValueKind.DWord)
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", color.G, RegistryValueKind.DWord)
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", color.B, RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
+    End Sub
+
+    Private Sub SetDateColor(color As System.Drawing.Color)
+        My.Application.DateColor = color
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", color.R, RegistryValueKind.DWord)
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", color.G, RegistryValueKind.DWord)
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", color.B, RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
     End Sub
 
     '时间位置（也适用于系统屏保）

@@ -148,7 +148,6 @@ Class Application
     Public MotionSpeed As Double       '像素/秒
     Public MotionMargin As Double      '左右摆动时距屏幕边缘的反弹边距（像素）
     Public MotionFps As Integer        '动态刷新率限制：0=无限制，否则 30/60/90/120
-    Public MotionTextCache As Integer  '是否启用动态文字位图缓存（实验）
     Public ExitClick As Integer        '关闭退出确认时，是否点击空白处直接退出
     Public OledBlack As Integer        '深色模式使用纯黑背景（OLED）
     Public TimePosition As Integer     '时间位置：0=居中 1=靠左 2=靠右 3=顶部 4=底部

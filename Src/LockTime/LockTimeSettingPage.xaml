@@ -47,6 +47,39 @@
                 </ComboBox>
             </ui:SettingsCard>
 
+            <TextBlock Text="外观" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
+            <ui:SettingsCard Description="单独选择浅色或深色主题" Header="界面主题" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe790;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="ThemeComboBox" Width="160" SelectionChanged="ThemeComboBox_SelectionChanged">
+                    <ComboBoxItem Content="浅色" />
+                    <ComboBoxItem Content="深色" />
+                </ComboBox>
+            </ui:SettingsCard>
+            <ui:SettingsCard Description="单独选择窗口背景效果" Header="背景效果" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe8a0;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="BackgroundComboBox" Width="160" SelectionChanged="BackgroundComboBox_SelectionChanged">
+                    <ComboBoxItem Content="云母" />
+                    <ComboBoxItem Content="亚克力" />
+                    <ComboBoxItem Content="Tabbed" />
+                    <ComboBoxItem Content="亚克力10" />
+                    <ComboBoxItem Content="亚克力11" />
+                    <ComboBoxItem Content="无" />
+                </ComboBox>
+            </ui:SettingsCard>
+            <ui:SettingsCard Description="分别调整时间与日期的文字颜色" Header="文字颜色" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe8d2;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="SettingTimeColorButton" Content="时间颜色" Margin="0,0,8,0" />
+                    <Button x:Name="SettingDateColorButton" Content="日期颜色" />
+                </StackPanel>
+            </ui:SettingsCard>
+
             <TextBlock Text="更新" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
             <ui:SettingsExpander x:Name="UpdateSettingsCard" Margin="0,0,0,4" Header="检查更新">
                 <ui:SettingsExpander.HeaderIcon>

@@ -228,9 +228,6 @@
                             <ComboBoxItem>无限制</ComboBoxItem>
                         </ComboBox>
                     </ui:SettingsCard>
-                    <ui:SettingsCard Description="只缓存动态文字层，不影响窗口背景透明效果；文字更新时会重建缓存" Header="文字位图缓存（实验）" IsEnabled="True">
-                        <ui:ToggleSwitch x:Name="MotionCacheToggleSwitch" />
-                    </ui:SettingsCard>
                     <ui:SettingsCard Description="恢复为关闭动态效果、向左移动、240 像素/秒、120 像素边距" Header="恢复默认" IsEnabled="True">
                         <Button x:Name="ResetMotionButton" Content="重置" Margin="4,0,0,0" />
                     </ui:SettingsCard>

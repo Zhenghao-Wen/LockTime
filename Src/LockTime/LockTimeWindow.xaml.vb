@@ -640,16 +640,6 @@ Class LockTimeWindow
             End Try
         End If
 
-        '动态文字缓存
-        My.Application.MotionTextCache = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionTextCache", -1)
-        If My.Application.MotionTextCache < 0 Or My.Application.MotionTextCache > 1 Then
-            My.Application.MotionTextCache = 0
-            Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionTextCache", 0, RegistryValueKind.DWord)
-            Catch ex As Exception
-            End Try
-        End If
-
         '退出时是否确认
         My.Application.ExitConfirm = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", -1)
         If My.Application.ExitConfirm < 0 Or My.Application.ExitConfirm > 1 Then
@@ -745,6 +735,24 @@ Class LockTimeWindow
         Me.timelabel.Foreground = New SolidColorBrush(System.Windows.Media.Color.FromRgb(My.Application.TimeColor.R, My.Application.TimeColor.G, My.Application.TimeColor.B))
         Me.datelabel.Foreground = New SolidColorBrush(System.Windows.Media.Color.FromRgb(My.Application.DateColor.R, My.Application.DateColor.G, My.Application.DateColor.B))
         SetUIBackground()
+    End Sub
+
+    '供设置页单独切换背景效果
+    Public Sub ApplyBackdropByName(name As String)
+        Select Case name.ToLowerInvariant()
+            Case "mica"
+                WindowHelper.SetSystemBackdropType(Me, iNKORE.UI.WPF.Modern.Helpers.Styles.BackdropType.Mica)
+            Case "acrylic"
+                WindowHelper.SetSystemBackdropType(Me, iNKORE.UI.WPF.Modern.Helpers.Styles.BackdropType.Acrylic)
+            Case "tabbed"
+                WindowHelper.SetSystemBackdropType(Me, iNKORE.UI.WPF.Modern.Helpers.Styles.BackdropType.Tabbed)
+            Case "acrylic10"
+                WindowHelper.SetSystemBackdropType(Me, iNKORE.UI.WPF.Modern.Helpers.Styles.BackdropType.Acrylic10)
+            Case "acrylic11"
+                WindowHelper.SetSystemBackdropType(Me, iNKORE.UI.WPF.Modern.Helpers.Styles.BackdropType.Acrylic11)
+            Case Else
+                WindowHelper.SetSystemBackdropType(Me, iNKORE.UI.WPF.Modern.Helpers.Styles.BackdropType.None)
+        End Select
     End Sub
 
     '深色模式下可选纯黑背景，适合 OLED 屏幕
@@ -911,30 +919,13 @@ Class LockTimeWindow
     '同步动态时间和日期的显示文本
     Private Sub UpdateMotionText()
         If MotionCanvas.Visibility <> Visibility.Visible Then Exit Sub
-        '文字变化前先释放旧位图缓存，避免旧文本缓存滞留
-        If My.Application.MotionTextCache = 1 Then
-            MotionLabel.CacheMode = Nothing
-            MotionDateLabel.CacheMode = Nothing
-        End If
         MotionLabel.Text = timelabel.Text
         MotionDateLabel.Text = datelabel.Text
         MotionLabel.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
         MotionDateLabel.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
         If MotionTimeTextWidth <= 0 Then MotionTimeTextWidth = MotionLabel.DesiredSize.Width
         If MotionDateTextWidth <= 0 Then MotionDateTextWidth = MotionDateLabel.DesiredSize.Width
-        If My.Application.MotionTextCache = 1 Then ApplyMotionCache()
         MotionTextDirty = False
-    End Sub
-
-    '只对动态文字标签启用位图缓存，不缓存 Canvas/窗口背景
-    Private Sub ApplyMotionCache()
-        If My.Application.MotionStyle = 0 OrElse My.Application.MotionTextCache = 0 Then
-            MotionLabel.CacheMode = Nothing
-            MotionDateLabel.CacheMode = Nothing
-        Else
-            MotionLabel.CacheMode = New BitmapCache() With {.EnableClearType = True}
-            MotionDateLabel.CacheMode = New BitmapCache() With {.EnableClearType = True}
-        End If
     End Sub
 
     '使用 CompositionTarget.Rendering 与显示器刷新同步，避免 DispatcherTimer 抖动
