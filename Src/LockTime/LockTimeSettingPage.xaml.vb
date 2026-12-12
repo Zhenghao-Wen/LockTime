@@ -124,7 +124,10 @@ Class LockTimeSettingPage
             My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Background", name, RegistryValueKind.String)
         Catch ex As Exception
         End Try
-        Dim main As LockTimeWindow = TryCast(Me.Owner, LockTimeWindow)
+        Dim host As Window = Window.GetWindow(Me)
+        Dim main As LockTimeWindow = Nothing
+        If host IsNot Nothing Then main = TryCast(host.Owner, LockTimeWindow)
+        If main Is Nothing Then main = TryCast(System.Windows.Application.Current.MainWindow, LockTimeWindow)
         If main IsNot Nothing Then main.ApplyBackdropByName(name)
         My.Application.SettingsState = 1
     End Sub

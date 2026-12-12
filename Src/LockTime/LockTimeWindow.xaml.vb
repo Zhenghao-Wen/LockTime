@@ -805,7 +805,6 @@ Class LockTimeWindow
         MotionDateLabel.Visibility = Visibility.Visible
         timelabel.Visibility = Visibility.Hidden
         datelabel.Visibility = Visibility.Hidden
-        ApplyMotionCache()
 
         If style <> MotionAppliedStyle Then
             MotionAppliedStyle = style
