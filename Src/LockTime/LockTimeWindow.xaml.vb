@@ -1626,6 +1626,18 @@ Class LockTimeWindow
             Catch ex As Exception
             End Try
         End If
+        SyncFlipClockToTimeLabel()
+    End Sub
+
+    '逐字符翻页层必须跟随时间标签的 Grid 行/列/跨度和对齐方式
+    Private Sub SyncFlipClockToTimeLabel()
+        If FlipClockCanvas Is Nothing Then Exit Sub
+        FlipClockCanvas.SetValue(Grid.RowProperty, timelabel.GetValue(Grid.RowProperty))
+        FlipClockCanvas.SetValue(Grid.RowSpanProperty, timelabel.GetValue(Grid.RowSpanProperty))
+        FlipClockCanvas.SetValue(Grid.ColumnProperty, timelabel.GetValue(Grid.ColumnProperty))
+        FlipClockCanvas.SetValue(Grid.ColumnSpanProperty, timelabel.GetValue(Grid.ColumnSpanProperty))
+        FlipClockCanvas.HorizontalAlignment = timelabel.HorizontalAlignment
+        FlipClockCanvas.VerticalAlignment = timelabel.VerticalAlignment
     End Sub
 
     '居中
