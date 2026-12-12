@@ -57,9 +57,7 @@ Class LockTimeWindow
     Dim MotionDateBaseY As Double '日期标签基准 Y
     Dim TimeContentOffset As New TranslateTransform '时间整体垂直偏移
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
-    Dim TimeFlipScale As New ScaleTransform(1, 1) '时间翻页动画缩放
-    Dim TimeLabelTransform As New TransformGroup '时间标签组合变换
-    Dim FlipInProgress As Boolean = False
+    Dim FlipCharLabels As New List(Of TextBlock) '逐字符翻页标签
     Dim FpsFrameCount As Long
     Dim FpsLastUpdate As New Stopwatch()
     Dim MotionLastTimeX As Double = Double.NaN
@@ -104,11 +102,7 @@ Class LockTimeWindow
         AddHandler MyBase.Closing, AddressOf MainWindow_Closing '关联窗口关闭事件
 
         '显示日期时，时间/日期整体下移 3% 内容高度
-        TimeLabelTransform.Children.Clear()
-        TimeLabelTransform.Children.Add(TimeContentOffset)
-        TimeLabelTransform.Children.Add(TimeFlipScale)
-        timelabel.RenderTransform = TimeLabelTransform
-        timelabel.RenderTransformOrigin = New System.Windows.Point(0.5, 0.5)
+        timelabel.RenderTransform = TimeContentOffset
         datelabel.RenderTransform = DateContentOffset
         UpdateContentOffset()
 
@@ -795,7 +789,6 @@ Class LockTimeWindow
     '应用动态时间显示设置
     Public Sub SetUIMotion()
         Dim style As Integer = My.Application.MotionStyle
-        If style <> 0 Then ResetClockFlip()
         If style <> 1 AndAlso style <> 2 Then
             StopMotionRendering()
             MotionCanvas.Visibility = Visibility.Collapsed
@@ -813,6 +806,7 @@ Class LockTimeWindow
             datelabel.Visibility = Visibility.Visible
             MotionAppliedStyle = -1
             MotionLayoutDirty = True
+            UpdateFlipClock(timelabel.Text)
             Exit Sub
         End If
 
@@ -840,6 +834,7 @@ Class LockTimeWindow
         MotionRenderAccumulator = 0
         UpdateMotionPosition()
         StartMotionRendering()
+        HideFlipClock(False)
     End Sub
 
     '刷新一次布局信息（显示区域、基准位置、裁剪），避免逐帧查询布局
@@ -1205,40 +1200,113 @@ Class LockTimeWindow
         Return New Version(strBuild1, strBuild2, strBuild3, strBuild4) '返回读取的系统版本
     End Function
     '定时器获取时间
-    '时钟翻页动画：旧时间翻转收起，中点换文本，再展开新时间
-    Private Sub AnimateClockText(newText As String)
-        If FlipInProgress Then
-            ResetClockFlip()
-            timelabel.Text = newText
+    '只翻动发生变化的字符；未变化字符保持静止
+    Private Sub UpdateFlipClock(text As String)
+        If My.Application.ClockFlip <> 1 OrElse My.Application.MotionStyle <> 0 Then
+            HideFlipClock(My.Application.MotionStyle = 0)
             Exit Sub
         End If
-        FlipInProgress = True
-        Dim flipOut As New DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(120)) With {
+        If text Is Nothing Then text = timelabel.Text
+        timelabel.Visibility = Visibility.Hidden
+        FlipClockCanvas.Visibility = Visibility.Visible
+
+        If FlipCharLabels.Count <> text.Length Then
+            BuildFlipClock(text)
+            Exit Sub
+        End If
+
+        For i As Integer = 0 To text.Length - 1
+            If FlipCharLabels(i).Text <> text.Substring(i, 1) Then
+                AnimateFlipChar(FlipCharLabels(i), text.Substring(i, 1))
+            End If
+        Next
+    End Sub
+
+    Private Sub BuildFlipClock(text As String)
+        FlipClockCanvas.Children.Clear()
+        FlipCharLabels.Clear()
+        For i As Integer = 0 To text.Length - 1
+            Dim label As New TextBlock()
+            label.Text = text.Substring(i, 1)
+            label.FontFamily = timelabel.FontFamily
+            label.FontSize = timelabel.FontSize
+            label.FontWeight = timelabel.FontWeight
+            label.FontStyle = timelabel.FontStyle
+            label.Foreground = timelabel.Foreground
+            label.RenderTransformOrigin = New System.Windows.Point(0.5, 0.5)
+            label.RenderTransform = New ScaleTransform(1, 1)
+            label.SetValue(System.Windows.Documents.Typography.NumeralAlignmentProperty,
+                           timelabel.GetValue(System.Windows.Documents.Typography.NumeralAlignmentProperty))
+            label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+            FlipClockCanvas.Children.Add(label)
+            FlipCharLabels.Add(label)
+        Next
+        LayoutFlipChars()
+    End Sub
+
+    Private Sub LayoutFlipChars()
+        If FlipCharLabels.Count = 0 Then Exit Sub
+        Dim totalWidth As Double = 0
+        For Each label As TextBlock In FlipCharLabels
+            totalWidth += label.DesiredSize.Width
+        Next
+        Dim canvasWidth As Double = FlipClockCanvas.ActualWidth
+        If canvasWidth <= 0 Then canvasWidth = timelabel.ActualWidth
+        If canvasWidth <= 0 Then canvasWidth = totalWidth
+        Dim x As Double = (canvasWidth - totalWidth) / 2
+        For Each label As TextBlock In FlipCharLabels
+            Canvas.SetLeft(label, x)
+            Canvas.SetTop(label, 0)
+            x += label.DesiredSize.Width
+        Next
+    End Sub
+
+    Private Sub AnimateFlipChar(label As TextBlock, newChar As String)
+        Dim scale As ScaleTransform = TryCast(label.RenderTransform, ScaleTransform)
+        If scale Is Nothing Then
+            label.Text = newChar
+            Exit Sub
+        End If
+        Dim flipOut As New DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(110)) With {
             .EasingFunction = New CubicEase() With {.EasingMode = EasingMode.EaseIn}
         }
         AddHandler flipOut.Completed, Sub(sender As Object, e As EventArgs)
-                                          timelabel.Text = newText
-                                          Dim flipIn As New DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)) With {
+                                          label.Text = newChar
+                                          label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+                                          LayoutFlipChars()
+                                          Dim flipIn As New DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) With {
                                               .EasingFunction = New CubicEase() With {.EasingMode = EasingMode.EaseOut}
                                           }
                                           AddHandler flipIn.Completed, Sub(s2 As Object, e2 As EventArgs)
-                                                                           FlipInProgress = False
+                                                                           scale.BeginAnimation(ScaleTransform.ScaleYProperty, Nothing)
+                                                                           scale.ScaleY = 1
                                                                        End Sub
-                                          TimeFlipScale.BeginAnimation(ScaleTransform.ScaleYProperty, flipIn)
+                                          scale.BeginAnimation(ScaleTransform.ScaleYProperty, flipIn)
                                       End Sub
-        TimeFlipScale.BeginAnimation(ScaleTransform.ScaleYProperty, flipOut)
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, flipOut)
     End Sub
 
-    Private Sub ResetClockFlip()
-        If Not FlipInProgress Then Exit Sub
-        TimeFlipScale.BeginAnimation(ScaleTransform.ScaleYProperty, Nothing)
-        TimeFlipScale.ScaleY = 1
-        FlipInProgress = False
+    Private Sub HideFlipClock(showBaseLabel As Boolean)
+        For Each label As TextBlock In FlipCharLabels
+            Dim scale As ScaleTransform = TryCast(label.RenderTransform, ScaleTransform)
+            If scale IsNot Nothing Then
+                scale.BeginAnimation(ScaleTransform.ScaleYProperty, Nothing)
+                scale.ScaleY = 1
+            End If
+        Next
+        FlipCharLabels.Clear()
+        FlipClockCanvas.Children.Clear()
+        FlipClockCanvas.Visibility = Visibility.Collapsed
+        If showBaseLabel AndAlso My.Application.MotionStyle = 0 Then timelabel.Visibility = Visibility.Visible
     End Sub
 
-    '动态时间模式或关闭翻页时不显示翻页动画
+    '关闭翻页或动态时间模式时复原
     Private Sub SetUIClockFlip()
-        If My.Application.ClockFlip <> 1 OrElse My.Application.MotionStyle <> 0 Then ResetClockFlip()
+        If My.Application.ClockFlip = 1 AndAlso My.Application.MotionStyle = 0 Then
+            UpdateFlipClock(timelabel.Text)
+        Else
+            HideFlipClock(My.Application.MotionStyle = 0)
+        End If
     End Sub
 
     Private Sub Timer1_Tick()
@@ -1257,7 +1325,8 @@ Class LockTimeWindow
         Dim timeChanged As Boolean = (timelabel.Text <> aa)
         If timeChanged Then
             If My.Application.ClockFlip = 1 AndAlso My.Application.MotionStyle = 0 Then
-                AnimateClockText(aa)
+                UpdateFlipClock(aa)
+                timelabel.Text = aa
             Else
                 timelabel.Text = aa
             End If

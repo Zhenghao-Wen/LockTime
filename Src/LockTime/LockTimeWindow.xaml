@@ -32,6 +32,11 @@
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="timelabel" HorizontalAlignment="Center" VerticalAlignment="Bottom" FontSize="96" FontFamily="Segoe UI Variable Display" TextAlignment="Center" Typography.NumeralAlignment="Tabular" />
         <TextBlock Grid.Row="2" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"  x:Name="datelabel"  HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="36" TextAlignment="Center" Typography.NumeralAlignment="Tabular" />
+        <Canvas x:Name="FlipClockCanvas" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"
+                Panel.ZIndex="5" IsHitTestVisible="False" Visibility="Collapsed"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                Height="{Binding ActualHeight, ElementName=timelabel}"
+                Width="{Binding ActualWidth, ElementName=timelabel}" />
         <TextBlock x:Name="FpsLabel" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Top"
                    Margin="12" FontFamily="Consolas" FontSize="16" Foreground="#FF66FF66" Text="-- FPS"
                    Panel.ZIndex="100" IsHitTestVisible="False" Visibility="Collapsed"
