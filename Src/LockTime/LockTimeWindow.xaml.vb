@@ -1215,6 +1215,17 @@ Class LockTimeWindow
             Exit Sub
         End If
 
+        '字体/颜色/主题变化时同步字符标签样式
+        For Each label As TextBlock In FlipCharLabels
+            label.FontFamily = timelabel.FontFamily
+            label.FontSize = timelabel.FontSize
+            label.FontWeight = timelabel.FontWeight
+            label.FontStyle = timelabel.FontStyle
+            label.Foreground = timelabel.Foreground
+            label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+        Next
+        LayoutFlipChars()
+
         For i As Integer = 0 To text.Length - 1
             If FlipCharLabels(i).Text <> text.Substring(i, 1) Then
                 AnimateFlipChar(FlipCharLabels(i), text.Substring(i, 1))

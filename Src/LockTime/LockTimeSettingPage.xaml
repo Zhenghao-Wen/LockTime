@@ -80,7 +80,7 @@
                 </StackPanel>
             </ui:SettingsCard>
 
-            <ui:SettingsCard Description="时间变化时以翻页效果切换；动态时间开启时不生效" Header="时钟翻页动画" Margin="0,0,0,4">
+            <ui:SettingsCard Description="仅翻动发生变化的数字；动态时间开启时不生效" Header="时钟翻页动画" Margin="0,0,0,4">
                 <ui:SettingsCard.HeaderIcon>
                     <ui:FontIcon Glyph="&#xe7c4;"/>
                 </ui:SettingsCard.HeaderIcon>
