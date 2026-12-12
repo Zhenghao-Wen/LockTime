@@ -152,6 +152,7 @@ Class Application
     Public OledBlack As Integer        '深色模式使用纯黑背景（OLED）
     Public TimePosition As Integer     '时间位置：0=居中 1=靠左 2=靠右 3=顶部 4=底部
     Public ShowFps As Integer          '显示实际帧率（调试）
+    Public ClockFlip As Integer        '时钟翻页动画
     '更新提示内容
     Public UpdateSetting As Integer
     Public UpdateOK As Integer

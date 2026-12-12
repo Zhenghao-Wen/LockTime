@@ -25,6 +25,7 @@
 '*                                                     *
 '\*****************************************************/
 Imports System.Runtime.InteropServices
+Imports System.Windows.Media.Animation
 Imports System.Windows.Threading
 Imports Microsoft.VisualBasic
 Imports System.Drawing
@@ -56,6 +57,9 @@ Class LockTimeWindow
     Dim MotionDateBaseY As Double '日期标签基准 Y
     Dim TimeContentOffset As New TranslateTransform '时间整体垂直偏移
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
+    Dim TimeFlipScale As New ScaleTransform(1, 1) '时间翻页动画缩放
+    Dim TimeLabelTransform As New TransformGroup '时间标签组合变换
+    Dim FlipInProgress As Boolean = False
     Dim FpsFrameCount As Long
     Dim FpsLastUpdate As New Stopwatch()
     Dim MotionLastTimeX As Double = Double.NaN
@@ -100,7 +104,11 @@ Class LockTimeWindow
         AddHandler MyBase.Closing, AddressOf MainWindow_Closing '关联窗口关闭事件
 
         '显示日期时，时间/日期整体下移 3% 内容高度
-        timelabel.RenderTransform = TimeContentOffset
+        TimeLabelTransform.Children.Clear()
+        TimeLabelTransform.Children.Add(TimeContentOffset)
+        TimeLabelTransform.Children.Add(TimeFlipScale)
+        timelabel.RenderTransform = TimeLabelTransform
+        timelabel.RenderTransformOrigin = New System.Windows.Point(0.5, 0.5)
         datelabel.RenderTransform = DateContentOffset
         UpdateContentOffset()
 
@@ -130,6 +138,7 @@ Class LockTimeWindow
             UpdateLayout()
             SetUIMotion()
             SetUIDebugFps()
+            SetUIClockFlip()
             If ScreenSaverMode Then
                 Me.Opacity = 1
                 ScreenSaverStart = DateTime.Now
@@ -572,6 +581,16 @@ Class LockTimeWindow
             End Try
         End If
 
+        '时钟翻页动画
+        My.Application.ClockFlip = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ClockFlip", -1)
+        If My.Application.ClockFlip < 0 Or My.Application.ClockFlip > 1 Then
+            My.Application.ClockFlip = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ClockFlip", 0, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+
         '显示实际帧率（调试）
         My.Application.ShowFps = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ShowFps", -1)
         If My.Application.ShowFps < 0 Or My.Application.ShowFps > 1 Then
@@ -776,6 +795,7 @@ Class LockTimeWindow
     '应用动态时间显示设置
     Public Sub SetUIMotion()
         Dim style As Integer = My.Application.MotionStyle
+        If style <> 0 Then ResetClockFlip()
         If style <> 1 AndAlso style <> 2 Then
             StopMotionRendering()
             MotionCanvas.Visibility = Visibility.Collapsed
@@ -1185,6 +1205,42 @@ Class LockTimeWindow
         Return New Version(strBuild1, strBuild2, strBuild3, strBuild4) '返回读取的系统版本
     End Function
     '定时器获取时间
+    '时钟翻页动画：旧时间翻转收起，中点换文本，再展开新时间
+    Private Sub AnimateClockText(newText As String)
+        If FlipInProgress Then
+            ResetClockFlip()
+            timelabel.Text = newText
+            Exit Sub
+        End If
+        FlipInProgress = True
+        Dim flipOut As New DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(120)) With {
+            .EasingFunction = New CubicEase() With {.EasingMode = EasingMode.EaseIn}
+        }
+        AddHandler flipOut.Completed, Sub(sender As Object, e As EventArgs)
+                                          timelabel.Text = newText
+                                          Dim flipIn As New DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)) With {
+                                              .EasingFunction = New CubicEase() With {.EasingMode = EasingMode.EaseOut}
+                                          }
+                                          AddHandler flipIn.Completed, Sub(s2 As Object, e2 As EventArgs)
+                                                                           FlipInProgress = False
+                                                                       End Sub
+                                          TimeFlipScale.BeginAnimation(ScaleTransform.ScaleYProperty, flipIn)
+                                      End Sub
+        TimeFlipScale.BeginAnimation(ScaleTransform.ScaleYProperty, flipOut)
+    End Sub
+
+    Private Sub ResetClockFlip()
+        If Not FlipInProgress Then Exit Sub
+        TimeFlipScale.BeginAnimation(ScaleTransform.ScaleYProperty, Nothing)
+        TimeFlipScale.ScaleY = 1
+        FlipInProgress = False
+    End Sub
+
+    '动态时间模式或关闭翻页时不显示翻页动画
+    Private Sub SetUIClockFlip()
+        If My.Application.ClockFlip <> 1 OrElse My.Application.MotionStyle <> 0 Then ResetClockFlip()
+    End Sub
+
     Private Sub Timer1_Tick()
         Dim aa As String = ""
         Try
@@ -1199,7 +1255,13 @@ Class LockTimeWindow
             MessageBox.Show("格式化时间失败，已重置默认时间格式。", "错误", MessageBoxButton.OK, MessageBoxImage.Error)
         End Try
         Dim timeChanged As Boolean = (timelabel.Text <> aa)
-        timelabel.Text = aa
+        If timeChanged Then
+            If My.Application.ClockFlip = 1 AndAlso My.Application.MotionStyle = 0 Then
+                AnimateClockText(aa)
+            Else
+                timelabel.Text = aa
+            End If
+        End If
         Dim a As String = ""
         Try
             a = Format(Now, My.Application.DateFormat)
@@ -1235,6 +1297,7 @@ Class LockTimeWindow
             ApplyTimePosition(My.Application.TimePosition)
             SetUIMotion()
             SetUIDebugFps()
+            SetUIClockFlip()
             'If HideTextState = 1 Then
             '    Me.Dispatcher.Invoke(New HideTextStateSub(AddressOf SetUIText), 0)
             'Else

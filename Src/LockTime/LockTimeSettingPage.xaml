@@ -80,6 +80,13 @@
                 </StackPanel>
             </ui:SettingsCard>
 
+            <ui:SettingsCard Description="时间变化时以翻页效果切换；动态时间开启时不生效" Header="时钟翻页动画" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe7c4;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <ui:ToggleSwitch x:Name="ClockFlipToggleSwitch" />
+            </ui:SettingsCard>
+
             <TextBlock Text="更新" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
             <ui:SettingsExpander x:Name="UpdateSettingsCard" Margin="0,0,0,4" Header="检查更新">
                 <ui:SettingsExpander.HeaderIcon>

@@ -64,6 +64,7 @@ Class LockTimeSettingPage
         End If
 
         FpsDebugToggleSwitch.IsOn = (My.Application.ShowFps = 1)
+        ClockFlipToggleSwitch.IsOn = (My.Application.ClockFlip = 1)
         TimePositionComboBox.SelectedIndex = My.Application.TimePosition
 
         '外观设置初始化
@@ -178,6 +179,20 @@ Class LockTimeSettingPage
             My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", color.B, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
+    End Sub
+
+    '时钟翻页动画
+    Private Sub ClockFlipToggleSwitch_Toggled(sender As Object, e As RoutedEventArgs) Handles ClockFlipToggleSwitch.Toggled
+        If ClockFlipToggleSwitch.IsOn Then
+            My.Application.ClockFlip = 1
+        Else
+            My.Application.ClockFlip = 0
+        End If
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ClockFlip", My.Application.ClockFlip, RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
+        My.Application.SettingsState = 1
     End Sub
 
     '时间位置（也适用于系统屏保）
