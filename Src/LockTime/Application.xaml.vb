@@ -121,7 +121,7 @@ Class Application
     ''' <summary>
     ''' 全局变量
     ''' </summary>
-    Public Const AppBuildNumber As Integer = 3
+    Public Const AppBuildNumber As Integer = 4
     '更新设置判断状态
     Public SettingsState As Integer
     '隐藏工具栏文字
