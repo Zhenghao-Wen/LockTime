@@ -57,6 +57,7 @@ Class LockTimeWindow
     Dim MotionDateBaseY As Double '日期标签基准 Y
     Dim TimeContentOffset As New TranslateTransform '时间整体垂直偏移
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
+    Dim FlipContentOffset As New TranslateTransform '逐字符翻页层垂直偏移
     Dim FlipCharLabels As New List(Of TextBlock) '逐字符翻页标签
     Dim FpsFrameCount As Long
     Dim FpsLastUpdate As New Stopwatch()
@@ -104,6 +105,7 @@ Class LockTimeWindow
         '显示日期时，时间/日期整体下移 3% 内容高度
         timelabel.RenderTransform = TimeContentOffset
         datelabel.RenderTransform = DateContentOffset
+        FlipClockCanvas.RenderTransform = FlipContentOffset
         UpdateContentOffset()
 
         '启动定时器
@@ -155,6 +157,7 @@ Class LockTimeWindow
         If showDate Then offset = contentHeight * 0.03
         TimeContentOffset.Y = offset
         DateContentOffset.Y = offset
+        FlipContentOffset.Y = offset
         MotionLayoutDirty = True
     End Sub
 

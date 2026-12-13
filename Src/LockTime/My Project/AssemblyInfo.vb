@@ -55,5 +55,5 @@ Imports System.Windows
 ' 方法是按如下所示使用“*”: :
 ' <Assembly: AssemblyVersion("1.0.*")> 
 
-<Assembly: AssemblyVersion("2.1.0.26037")>
-<Assembly: AssemblyFileVersion("2.1.0.26037")>
+<Assembly: AssemblyVersion("2.1.0.26038")>
+<Assembly: AssemblyFileVersion("2.1.0.26038")>
