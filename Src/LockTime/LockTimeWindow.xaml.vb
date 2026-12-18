@@ -1658,6 +1658,16 @@ Class LockTimeWindow
         Grid.SetRowSpan(CommandBar1, 1)
         Grid.SetColumn(CommandBar1, 0)
         Grid.SetColumnSpan(CommandBar1, 2)
+        If My.Application.ToolbarShift = 1 Then
+            Select Case My.Application.TimePosition
+                Case 1
+                    Grid.SetColumn(CommandBar1, 0)
+                    Grid.SetColumnSpan(CommandBar1, 1)
+                Case 2
+                    Grid.SetColumn(CommandBar1, 1)
+                    Grid.SetColumnSpan(CommandBar1, 1)
+            End Select
+        End If
         CommandBar1.VerticalAlignment = VerticalAlignment.Bottom
         CommandBar1.HorizontalAlignment = HorizontalAlignment.Right
         CommandBar1.FlowDirection = FlowDirection.LeftToRight
