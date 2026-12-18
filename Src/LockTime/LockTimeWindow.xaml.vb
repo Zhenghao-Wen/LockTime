@@ -1660,9 +1660,8 @@ Class LockTimeWindow
         Grid.SetColumn(CommandBar1, 0)
         Grid.SetColumnSpan(CommandBar1, 2)
         If My.Application.ToolbarShift = 1 Then
-            Dim halfWidth As Double = Me.ActualWidth / 2
-            Dim needWidth As Double = CommandBar1.DesiredSize.Width
-            Dim canConstrain As Boolean = needWidth <= 0 OrElse halfWidth >= needWidth
+            '窗口模式或较窄屏幕下不限制为半屏，避免工具栏被裁剪；全屏宽屏时才约束到时钟所在半区
+            Dim canConstrain As Boolean = (Me.WindowStyle = WindowStyle.None) AndAlso Me.ActualWidth >= 1500
             If canConstrain Then
                 Select Case My.Application.TimePosition
                     Case 1
