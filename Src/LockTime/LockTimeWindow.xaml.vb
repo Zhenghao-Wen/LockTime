@@ -59,6 +59,8 @@ Class LockTimeWindow
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
     Dim FlipContentOffset As New TranslateTransform '逐字符翻页层垂直偏移
     Dim FlipCharLabels As New List(Of TextBlock) '逐字符翻页标签
+    Dim ToolbarBaseItems As New List(Of iNKORE.UI.WPF.Modern.Controls.ICommandBarElement) '工具栏原始顺序
+    Dim ToolbarLeftOrderActive As Boolean = False
     Dim FpsFrameCount As Long
     Dim FpsLastUpdate As New Stopwatch()
     Dim MotionLastTimeX As Double = Double.NaN
@@ -1680,12 +1682,45 @@ Class LockTimeWindow
         Select Case target
             Case "LeftLow"
                 CommandBar1.HorizontalAlignment = HorizontalAlignment.Left
-                '左低：退出按钮侧朝内（右），右侧按钮朝外（左），因此反向排列
-                CommandBar1.FlowDirection = FlowDirection.RightToLeft
             Case "RightHigh"
                 Grid.SetRow(CommandBar1, 0)
                 CommandBar1.VerticalAlignment = VerticalAlignment.Top
         End Select
+        ApplyToolbarItemOrder()
+    End Sub
+
+    '左低时只调整按钮顺序：位置按钮显示为“左 右 顶 底”，退出仍在最内侧
+    Private Sub ApplyToolbarItemOrder()
+        If ToolbarBaseItems.Count = 0 Then
+            For Each item As iNKORE.UI.WPF.Modern.Controls.ICommandBarElement In CommandBar1.PrimaryCommands
+                ToolbarBaseItems.Add(item)
+            Next
+        End If
+        Dim wantLeft As Boolean = (My.Application.ToolbarShift = 1 AndAlso My.Application.TimePosition = 1)
+        If wantLeft = ToolbarLeftOrderActive Then Exit Sub
+        If ToolbarBaseItems.Count < 12 Then Exit Sub
+
+        CommandBar1.PrimaryCommands.Clear()
+        If wantLeft Then
+            '左低视觉从左到右：左、右、顶、底、居中、窗口、背景、颜色、|、设置、|、退出
+            CommandBar1.PrimaryCommands.Add(Leftb)
+            CommandBar1.PrimaryCommands.Add(Rightb)
+            CommandBar1.PrimaryCommands.Add(Topb)
+            CommandBar1.PrimaryCommands.Add(Bottomb)
+            CommandBar1.PrimaryCommands.Add(Centerb)
+            CommandBar1.PrimaryCommands.Add(Windowb)
+            CommandBar1.PrimaryCommands.Add(Backgroundb)
+            CommandBar1.PrimaryCommands.Add(Themeb)
+            CommandBar1.PrimaryCommands.Add(ToolbarBaseItems(3))
+            CommandBar1.PrimaryCommands.Add(Settingb)
+            CommandBar1.PrimaryCommands.Add(ToolbarBaseItems(1))
+            CommandBar1.PrimaryCommands.Add(Exitb)
+        Else
+            For Each item As iNKORE.UI.WPF.Modern.Controls.ICommandBarElement In ToolbarBaseItems
+                CommandBar1.PrimaryCommands.Add(item)
+            Next
+        End If
+        ToolbarLeftOrderActive = wantLeft
     End Sub
 
     '逐字符翻页层必须跟随时间标签的 Grid 行/列/跨度和对齐方式
@@ -1854,3 +1889,4 @@ Class LockTimeWindow
     '    End If
     'End Sub
 End Class
+
