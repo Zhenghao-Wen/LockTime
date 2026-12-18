@@ -135,6 +135,7 @@ Class LockTimeWindow
             SetUIMotion()
             SetUIDebugFps()
             SetUIClockFlip()
+            ApplyToolbarPosition()
             If ScreenSaverMode Then
                 Me.Opacity = 1
                 ScreenSaverStart = DateTime.Now
@@ -1659,14 +1660,19 @@ Class LockTimeWindow
         Grid.SetColumn(CommandBar1, 0)
         Grid.SetColumnSpan(CommandBar1, 2)
         If My.Application.ToolbarShift = 1 Then
-            Select Case My.Application.TimePosition
-                Case 1
-                    Grid.SetColumn(CommandBar1, 0)
-                    Grid.SetColumnSpan(CommandBar1, 1)
-                Case 2
-                    Grid.SetColumn(CommandBar1, 1)
-                    Grid.SetColumnSpan(CommandBar1, 1)
-            End Select
+            Dim halfWidth As Double = Me.ActualWidth / 2
+            Dim needWidth As Double = CommandBar1.DesiredSize.Width
+            Dim canConstrain As Boolean = needWidth <= 0 OrElse halfWidth >= needWidth
+            If canConstrain Then
+                Select Case My.Application.TimePosition
+                    Case 1
+                        Grid.SetColumn(CommandBar1, 0)
+                        Grid.SetColumnSpan(CommandBar1, 1)
+                    Case 2
+                        Grid.SetColumn(CommandBar1, 1)
+                        Grid.SetColumnSpan(CommandBar1, 1)
+                End Select
+            End If
         End If
         CommandBar1.VerticalAlignment = VerticalAlignment.Bottom
         CommandBar1.HorizontalAlignment = HorizontalAlignment.Right
