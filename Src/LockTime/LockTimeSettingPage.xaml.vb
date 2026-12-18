@@ -65,6 +65,7 @@ Class LockTimeSettingPage
 
         FpsDebugToggleSwitch.IsOn = (My.Application.ShowFps = 1)
         ClockFlipToggleSwitch.IsOn = (My.Application.ClockFlip = 1)
+        ToolbarShiftToggleSwitch.IsOn = (My.Application.ToolbarShift = 1)
         TimePositionComboBox.SelectedIndex = My.Application.TimePosition
 
         '外观设置初始化
@@ -190,6 +191,20 @@ Class LockTimeSettingPage
         End If
         Try
             My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ClockFlip", My.Application.ClockFlip, RegistryValueKind.DWord)
+        Catch ex As Exception
+        End Try
+        My.Application.SettingsState = 1
+    End Sub
+
+    '工具栏移位
+    Private Sub ToolbarShiftToggleSwitch_Toggled(sender As Object, e As RoutedEventArgs) Handles ToolbarShiftToggleSwitch.Toggled
+        If ToolbarShiftToggleSwitch.IsOn Then
+            My.Application.ToolbarShift = 1
+        Else
+            My.Application.ToolbarShift = 0
+        End If
+        Try
+            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ToolbarShift", My.Application.ToolbarShift, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1

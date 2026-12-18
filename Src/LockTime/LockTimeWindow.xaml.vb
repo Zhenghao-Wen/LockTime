@@ -598,6 +598,16 @@ Class LockTimeWindow
             End Try
         End If
 
+        '工具栏移位
+        My.Application.ToolbarShift = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ToolbarShift", -1)
+        If My.Application.ToolbarShift < 0 Or My.Application.ToolbarShift > 1 Then
+            My.Application.ToolbarShift = 0
+            Try
+                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ToolbarShift", 0, RegistryValueKind.DWord)
+            Catch ex As Exception
+            End Try
+        End If
+
         '动态时间显示
         My.Application.MotionStyle = My.Computer.Registry.GetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionStyle", -1)
         If My.Application.MotionStyle < 0 Or My.Application.MotionStyle > 2 Then
@@ -1630,6 +1640,37 @@ Class LockTimeWindow
             End Try
         End If
         SyncFlipClockToTimeLabel()
+        ApplyToolbarPosition()
+    End Sub
+
+    '工具栏位置：RightLow（右下）、LeftLow（左下，反向排列）、RightHigh（右上）
+    Private Sub ApplyToolbarPosition()
+        Dim target As String = "RightLow"
+        If My.Application.ToolbarShift = 1 Then
+            Select Case My.Application.TimePosition
+                Case 1 : target = "LeftLow"
+                Case 3 : target = "RightHigh"
+                Case Else : target = "RightLow"
+            End Select
+        End If
+
+        Grid.SetRow(CommandBar1, 4)
+        Grid.SetRowSpan(CommandBar1, 1)
+        Grid.SetColumn(CommandBar1, 0)
+        Grid.SetColumnSpan(CommandBar1, 2)
+        CommandBar1.VerticalAlignment = VerticalAlignment.Bottom
+        CommandBar1.HorizontalAlignment = HorizontalAlignment.Right
+        CommandBar1.FlowDirection = FlowDirection.LeftToRight
+
+        Select Case target
+            Case "LeftLow"
+                CommandBar1.HorizontalAlignment = HorizontalAlignment.Left
+                '左低：退出按钮侧朝内（右），右侧按钮朝外（左），因此反向排列
+                CommandBar1.FlowDirection = FlowDirection.RightToLeft
+            Case "RightHigh"
+                Grid.SetRow(CommandBar1, 0)
+                CommandBar1.VerticalAlignment = VerticalAlignment.Top
+        End Select
     End Sub
 
     '逐字符翻页层必须跟随时间标签的 Grid 行/列/跨度和对齐方式

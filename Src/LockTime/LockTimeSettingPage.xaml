@@ -87,6 +87,13 @@
                 <ui:ToggleSwitch x:Name="ClockFlipToggleSwitch" />
             </ui:SettingsCard>
 
+            <ui:SettingsCard Description="开启后，工具栏按时钟位置移动到对应区域：靠左时左下、顶部时右上、其余右下" Header="工具栏移位" Margin="0,0,0,4">
+                <ui:SettingsCard.HeaderIcon>
+                    <ui:FontIcon Glyph="&#xe8a0;"/>
+                </ui:SettingsCard.HeaderIcon>
+                <ui:ToggleSwitch x:Name="ToolbarShiftToggleSwitch" />
+            </ui:SettingsCard>
+
             <TextBlock Text="更新" Margin="4,8,0,6" FontWeight="SemiBold" Opacity="0.75" />
             <ui:SettingsExpander x:Name="UpdateSettingsCard" Margin="0,0,0,4" Header="检查更新">
                 <ui:SettingsExpander.HeaderIcon>
