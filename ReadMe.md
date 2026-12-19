@@ -1,5 +1,5 @@
 ﻿<h1 align="center">
-  <a href="https://github.com/cjhdevact/LockTime">LockTime - 时钟锁屏</a>
+  <a href="https://github.com/Zhenghao-Wen/LockTime">LockTime - 时钟锁屏</a>
 </h1>
 
 ## 📝关于本项目
@@ -20,11 +20,11 @@
 - [x] OLED 深色模式可切换纯黑背景
 - [x] 隐藏底部工具栏（单击时间文字隐藏或显示底部工具栏）
 - [x] 可作为 Windows 屏保运行（生成 LockTime.scr）
+- [x] 把主题和背景移动一份到设置里面
 
 ## 🗓️To Do
 
 - [ ] 实现自定义显示时间粗体、斜体、下划线样式，实现时间多行时靠左、居中、靠右选择
-- [ ] 把主题和背景移到设置里面
 
 ## 📥下载
 
@@ -35,6 +35,10 @@
 > 注意：本仓库自行构建的发布包未进行代码签名，Windows 可能显示“未知发布者”或 SmartScreen 提示。
 
 > 运行需要 .NET Framework 4.8（Windows 7 SP1 及以上可安装）。
+
+> 图标字体下载地址：[Segoe Fluent Icon](https://aka.ms/SegoeFluentIcons)（Windows 11 系统已自带）
+
+> 推荐搭配 [鸿蒙黑体（HarmonyOS Sans）](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/font-0000001828772001)。
 
 ## 🖥️作为 Windows 屏保
 
@@ -58,7 +62,7 @@ Release 构建会同时生成：
 
 > 未签名 `.scr` 放入 System32 可能被安全软件/EDR 拦截，请先确认环境允许。
 
-## 🖼️程序截图
+## 🖼️程序截图（可能已过时）
 
 ![主程序界面](Assets/MainUI.png)
 
