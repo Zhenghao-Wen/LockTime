@@ -1258,7 +1258,7 @@ Class LockTimeWindow
                timelabel.FontWeight.ToString() & "|" & timelabel.FontStyle.ToString() & "|" & colorText
     End Function
 
-    Private Function MeasureFlipTextWidth(text As String, size As Double, weight As FontWeight, style As FontStyle) As Double
+    Private Function MeasureFlipTextWidth(text As String, size As Double, weight As FontWeight, style As System.Windows.FontStyle) As Double
         Dim probe As New TextBlock()
         probe.FontFamily = timelabel.FontFamily
         probe.FontSize = size
@@ -1947,4 +1947,5 @@ Class LockTimeWindow
     '    End If
     'End Sub
 End Class
+
 
