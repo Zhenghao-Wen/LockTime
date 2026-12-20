@@ -59,6 +59,9 @@ Class LockTimeWindow
     Dim DateContentOffset As New TranslateTransform '日期整体垂直偏移
     Dim FlipContentOffset As New TranslateTransform '逐字符翻页层垂直偏移
     Dim FlipCharLabels As New List(Of TextBlock) '逐字符翻页标签
+    Dim FlipCharLayoutWidths As New List(Of Double) '字符占位宽度
+    Dim FlipCharOffsets As New List(Of Double) '字符实际绘制偏移
+    Dim FlipStyleKey As String = ""
     Dim ToolbarBaseItems As New List(Of iNKORE.UI.WPF.Modern.Controls.ICommandBarElement) '工具栏原始顺序
     Dim ToolbarLeftOrderActive As Boolean = False
     Dim FpsFrameCount As Long
@@ -1226,35 +1229,57 @@ Class LockTimeWindow
         timelabel.Visibility = Visibility.Hidden
         FlipClockCanvas.Visibility = Visibility.Visible
 
-        If FlipCharLabels.Count <> text.Length Then
+        Dim styleKey As String = GetFlipStyleKey()
+        If styleKey <> FlipStyleKey OrElse FlipCharLabels.Count <> text.Length Then
+            FlipStyleKey = styleKey
             BuildFlipClock(text)
             Exit Sub
         End If
 
-        '字体/颜色/主题变化时同步字符标签样式
-        For Each label As TextBlock In FlipCharLabels
-            label.FontFamily = timelabel.FontFamily
-            label.FontSize = timelabel.FontSize
-            label.FontWeight = timelabel.FontWeight
-            label.FontStyle = timelabel.FontStyle
-            label.Foreground = timelabel.Foreground
-            label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
-        Next
-        LayoutFlipChars()
-
         For i As Integer = 0 To text.Length - 1
-            If FlipCharLabels(i).Text <> text.Substring(i, 1) Then
-                AnimateFlipChar(FlipCharLabels(i), text.Substring(i, 1))
+            Dim oldChar As String = Convert.ToString(FlipCharLabels(i).Tag)
+            Dim newChar As String = text.Substring(i, 1)
+            If oldChar <> newChar Then
+                If oldChar = ":" OrElse newChar = ":" Then
+                    '冒号与数字互相切换时重建上下文标签
+                    BuildFlipClock(text)
+                    Exit Sub
+                End If
+                AnimateFlipChar(FlipCharLabels(i), newChar)
             End If
         Next
     End Sub
 
+    Private Function GetFlipStyleKey() As String
+        Dim colorText As String = ""
+        Dim brush As SolidColorBrush = TryCast(timelabel.Foreground, SolidColorBrush)
+        If brush IsNot Nothing Then colorText = brush.Color.ToString()
+        Return timelabel.FontFamily.Source & "|" & timelabel.FontSize.ToString() & "|" &
+               timelabel.FontWeight.ToString() & "|" & timelabel.FontStyle.ToString() & "|" & colorText
+    End Function
+
+    Private Function MeasureFlipTextWidth(text As String, size As Double, weight As FontWeight, style As FontStyle) As Double
+        Dim probe As New TextBlock()
+        probe.FontFamily = timelabel.FontFamily
+        probe.FontSize = size
+        probe.FontWeight = weight
+        probe.FontStyle = style
+        probe.Text = text
+        probe.SetValue(System.Windows.Documents.Typography.NumeralAlignmentProperty,
+                       timelabel.GetValue(System.Windows.Documents.Typography.NumeralAlignmentProperty))
+        probe.SetValue(System.Windows.Documents.Typography.ContextualAlternatesProperty, True)
+        probe.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+        Return probe.DesiredSize.Width
+    End Function
+
     Private Sub BuildFlipClock(text As String)
         FlipClockCanvas.Children.Clear()
         FlipCharLabels.Clear()
+        FlipCharLayoutWidths.Clear()
+        FlipCharOffsets.Clear()
         For i As Integer = 0 To text.Length - 1
+            Dim ch As String = text.Substring(i, 1)
             Dim label As New TextBlock()
-            label.Text = text.Substring(i, 1)
             label.FontFamily = timelabel.FontFamily
             label.FontSize = timelabel.FontSize
             label.FontWeight = timelabel.FontWeight
@@ -1264,7 +1289,31 @@ Class LockTimeWindow
             label.RenderTransform = New ScaleTransform(1, 1)
             label.SetValue(System.Windows.Documents.Typography.NumeralAlignmentProperty,
                            timelabel.GetValue(System.Windows.Documents.Typography.NumeralAlignmentProperty))
-            label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+            label.SetValue(System.Windows.Documents.Typography.ContextualAlternatesProperty, True)
+
+            If ch = ":" Then
+                '冒号在逐字符层中是孤立的；用不可见数字提供 calt 上下文，
+                '字符占位仍按冒号本身计算，不可见数字只作为透明绘制越界，不改变时间宽度。
+                Dim contextWidth As Double = MeasureFlipTextWidth("0:0", timelabel.FontSize, timelabel.FontWeight, timelabel.FontStyle)
+                Dim zeroWidth As Double = MeasureFlipTextWidth("0", timelabel.FontSize, timelabel.FontWeight, timelabel.FontStyle)
+                Dim colonWidth As Double = contextWidth - zeroWidth * 2
+                If colonWidth <= 0 Then
+                    colonWidth = MeasureFlipTextWidth(":", timelabel.FontSize, timelabel.FontWeight, timelabel.FontStyle)
+                End If
+                label.Inlines.Add(New Run("0") With {.Foreground = System.Windows.Media.Brushes.Transparent})
+                label.Inlines.Add(New Run(":"))
+                label.Inlines.Add(New Run("0") With {.Foreground = System.Windows.Media.Brushes.Transparent})
+                label.Tag = ":"
+                label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+                FlipCharLayoutWidths.Add(colonWidth)
+                FlipCharOffsets.Add(-zeroWidth)
+            Else
+                label.Text = ch
+                label.Tag = ch
+                label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+                FlipCharLayoutWidths.Add(label.DesiredSize.Width)
+                FlipCharOffsets.Add(0)
+            End If
             FlipClockCanvas.Children.Add(label)
             FlipCharLabels.Add(label)
         Next
@@ -1272,19 +1321,19 @@ Class LockTimeWindow
     End Sub
 
     Private Sub LayoutFlipChars()
-        If FlipCharLabels.Count = 0 Then Exit Sub
+        If FlipCharLabels.Count = 0 OrElse FlipCharLayoutWidths.Count <> FlipCharLabels.Count Then Exit Sub
         Dim totalWidth As Double = 0
-        For Each label As TextBlock In FlipCharLabels
-            totalWidth += label.DesiredSize.Width
+        For i As Integer = 0 To FlipCharLayoutWidths.Count - 1
+            totalWidth += FlipCharLayoutWidths(i)
         Next
         Dim canvasWidth As Double = FlipClockCanvas.ActualWidth
         If canvasWidth <= 0 Then canvasWidth = timelabel.ActualWidth
         If canvasWidth <= 0 Then canvasWidth = totalWidth
         Dim x As Double = (canvasWidth - totalWidth) / 2
-        For Each label As TextBlock In FlipCharLabels
-            Canvas.SetLeft(label, x)
-            Canvas.SetTop(label, 0)
-            x += label.DesiredSize.Width
+        For i As Integer = 0 To FlipCharLabels.Count - 1
+            Canvas.SetLeft(FlipCharLabels(i), x + FlipCharOffsets(i))
+            Canvas.SetTop(FlipCharLabels(i), 0)
+            x += FlipCharLayoutWidths(i)
         Next
     End Sub
 
@@ -1292,6 +1341,7 @@ Class LockTimeWindow
         Dim scale As ScaleTransform = TryCast(label.RenderTransform, ScaleTransform)
         If scale Is Nothing Then
             label.Text = newChar
+            label.Tag = newChar
             Exit Sub
         End If
         Dim flipOut As New DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(110)) With {
@@ -1299,7 +1349,12 @@ Class LockTimeWindow
         }
         AddHandler flipOut.Completed, Sub(sender As Object, e As EventArgs)
                                           label.Text = newChar
+                                          label.Tag = newChar
                                           label.Measure(New System.Windows.Size(Double.PositiveInfinity, Double.PositiveInfinity))
+                                          Dim idx As Integer = FlipCharLabels.IndexOf(label)
+                                          If idx >= 0 AndAlso idx < FlipCharLayoutWidths.Count Then
+                                              FlipCharLayoutWidths(idx) = label.DesiredSize.Width
+                                          End If
                                           LayoutFlipChars()
                                           Dim flipIn As New DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) With {
                                               .EasingFunction = New CubicEase() With {.EasingMode = EasingMode.EaseOut}
@@ -1322,6 +1377,9 @@ Class LockTimeWindow
             End If
         Next
         FlipCharLabels.Clear()
+        FlipCharLayoutWidths.Clear()
+        FlipCharOffsets.Clear()
+        FlipStyleKey = ""
         FlipClockCanvas.Children.Clear()
         FlipClockCanvas.Visibility = Visibility.Collapsed
         If showBaseLabel AndAlso My.Application.MotionStyle = 0 Then timelabel.Visibility = Visibility.Visible
