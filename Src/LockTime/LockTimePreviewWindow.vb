@@ -17,6 +17,13 @@ Public Class LockTimePreviewWindow
     Private Const SWP_NOMOVE As Integer = &H2
     Private Const SWP_NOZORDER As Integer = &H4
     Private Const SWP_FRAMECHANGED As Integer = &H20
+    Private Const SWP_SHOWWINDOW As Integer = &H40
+    Private Const GWL_STYLE As Integer = -16
+    Private Const WS_CHILD As Integer = &H40000000
+    Private Const WS_POPUP As Integer = &H80000000
+    Private Const WS_VISIBLE As Integer = &H10000000
+    Private _embeddedWidth As Integer = 0
+    Private _embeddedHeight As Integer = 0
 
     <StructLayout(LayoutKind.Sequential)>
     Private Structure RECT
@@ -37,6 +44,12 @@ Public Class LockTimePreviewWindow
     End Function
     <DllImport("user32.dll")>
     Private Shared Function IsWindow(hWnd As IntPtr) As Boolean
+    End Function
+    <DllImport("user32.dll", SetLastError:=True)>
+    Private Shared Function GetWindowLong(hWnd As IntPtr, nIndex As Integer) As Integer
+    End Function
+    <DllImport("user32.dll", SetLastError:=True)>
+    Private Shared Function SetWindowLong(hWnd As IntPtr, nIndex As Integer, dwNewLong As Integer) As Integer
     End Function
 
     Public Sub New()
@@ -95,17 +108,37 @@ Public Class LockTimePreviewWindow
             Close()
             Exit Sub
         End If
+        '改为真正的 WS_CHILD 子窗口，否则嵌入预览 HWND 后窗口可能不绘制而显示黑屏
+        Dim style As Integer = GetWindowLong(handle, GWL_STYLE)
+        style = (style And Not WS_POPUP) Or WS_CHILD Or WS_VISIBLE
+        SetWindowLong(handle, GWL_STYLE, style)
         SetParent(handle, PreviewHandle)
-        Dim rect As New RECT
-        If GetClientRect(PreviewHandle, rect) Then
-            SetWindowPos(handle, IntPtr.Zero, 0, 0, rect.Right - rect.Left, rect.Bottom - rect.Top,
-                         SWP_NOMOVE Or SWP_NOZORDER Or SWP_FRAMECHANGED)
-        End If
+        ResizeEmbeddedWindow(handle)
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, New Action(AddressOf ResizeEmbeddedWindowOnUi))
     End Sub
 
     Private Sub PreviewWindow_Loaded(sender As Object, e As RoutedEventArgs)
         UpdateClock()
         timer.Start()
+        ResizeEmbeddedWindowOnUi()
+    End Sub
+
+    Private Sub ResizeEmbeddedWindowOnUi()
+        Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
+        ResizeEmbeddedWindow(handle)
+    End Sub
+
+    Private Sub ResizeEmbeddedWindow(handle As IntPtr)
+        If handle = IntPtr.Zero OrElse PreviewHandle = IntPtr.Zero OrElse Not IsWindow(PreviewHandle) Then Exit Sub
+        Dim rect As New RECT
+        If Not GetClientRect(PreviewHandle, rect) Then Exit Sub
+        Dim w As Integer = Math.Max(1, rect.Right - rect.Left)
+        Dim h As Integer = Math.Max(1, rect.Bottom - rect.Top)
+        If w = _embeddedWidth AndAlso h = _embeddedHeight Then Exit Sub
+        _embeddedWidth = w
+        _embeddedHeight = h
+        SetWindowPos(handle, IntPtr.Zero, 0, 0, w, h,
+                     SWP_NOZORDER Or SWP_FRAMECHANGED Or SWP_SHOWWINDOW)
     End Sub
 
     Private Sub PreviewWindow_Closed(sender As Object, e As EventArgs)
@@ -114,6 +147,7 @@ Public Class LockTimePreviewWindow
 
     Private Sub Timer_Tick()
         UpdateClock()
+        ResizeEmbeddedWindowOnUi()
     End Sub
 
     Private Sub UpdateClock()
