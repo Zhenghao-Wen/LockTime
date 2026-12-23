@@ -185,7 +185,7 @@ Class LockTimeThemePage
         If HideTextToggleSwitch.IsOn = True Then
             My.Application.HideTextState = 1
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "HideText", 1, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "HideText", 1, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             My.Application.SettingsState = 1
@@ -215,7 +215,7 @@ Class LockTimeThemePage
         Else
             My.Application.HideTextState = 0
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "HideText", 0, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "HideText", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             My.Application.SettingsState = 1
@@ -249,7 +249,7 @@ Class LockTimeThemePage
         TimeFontStylePreview.FontFamily = New FontFamily(TimeFontNameComboBox.Items(TimeFontNameComboBox.SelectedIndex))
         My.Application.TimeFontName = TimeFontStylePreview.FontFamily.Source
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontName", My.Application.TimeFontName, RegistryValueKind.String)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontName", My.Application.TimeFontName, RegistryValueKind.String)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -281,7 +281,7 @@ Class LockTimeThemePage
         TimeFontStylePreview.FontSize = size
         My.Application.TimeFontSize = size
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontSize", size, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontSize", size, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -299,11 +299,11 @@ Class LockTimeThemePage
             My.Application.TimeFontSize = 96
             My.Application.TimeFontName = "Segoe UI Variable Display"
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontSize", My.Application.TimeFontSize, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontSize", My.Application.TimeFontSize, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontName", My.Application.TimeFontName, RegistryValueKind.String)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFontName", My.Application.TimeFontName, RegistryValueKind.String)
             Catch ex As Exception
             End Try
             TimeFontStylePreview.FontSize = My.Application.TimeFontSize
@@ -329,11 +329,11 @@ Class LockTimeThemePage
             My.Application.DateFontSize = 36
             My.Application.DateFontName = "Microsoft YaHei UI"
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontSize", My.Application.DateFontSize, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontSize", My.Application.DateFontSize, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontName", My.Application.DateFontName, RegistryValueKind.String)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontName", My.Application.DateFontName, RegistryValueKind.String)
             Catch ex As Exception
             End Try
             DateFontStylePreview.FontSize = My.Application.DateFontSize
@@ -360,7 +360,7 @@ Class LockTimeThemePage
         DateFontStylePreview.FontFamily = New FontFamily(DateFontNameComboBox.Items(DateFontNameComboBox.SelectedIndex))
         My.Application.DateFontName = DateFontStylePreview.FontFamily.Source
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontName", My.Application.DateFontName, RegistryValueKind.String)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontName", My.Application.DateFontName, RegistryValueKind.String)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -392,7 +392,7 @@ Class LockTimeThemePage
         DateFontStylePreview.FontSize = size
         My.Application.DateFontSize = size
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontSize", size, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFontSize", size, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -419,11 +419,11 @@ Class LockTimeThemePage
         My.Application.TimeFormat = TimeFormatTextBox.Text
         My.Application.DateFormat = DateFormatTextBox.Text
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFormat", My.Application.TimeFormat, RegistryValueKind.String)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFormat", My.Application.TimeFormat, RegistryValueKind.String)
         Catch eex As Exception
         End Try
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFormat", My.Application.DateFormat, RegistryValueKind.String)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFormat", My.Application.DateFormat, RegistryValueKind.String)
         Catch eex As Exception
         End Try
     End Sub
@@ -442,11 +442,11 @@ Class LockTimeThemePage
             TimeFormatTextBox.Text = My.Application.TimeFormat
             DateFormatTextBox.Text = My.Application.DateFormat
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFormat", My.Application.TimeFormat, RegistryValueKind.String)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFormat", My.Application.TimeFormat, RegistryValueKind.String)
             Catch eex As Exception
             End Try
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFormat", My.Application.DateFormat, RegistryValueKind.String)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFormat", My.Application.DateFormat, RegistryValueKind.String)
             Catch eex As Exception
             End Try
         End If
@@ -475,15 +475,15 @@ Class LockTimeThemePage
             My.Application.TimeColor = ColorDialog1.Color
             My.Application.SettingsState = 1
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", ColorDialog1.Color.R, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", ColorDialog1.Color.R, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", ColorDialog1.Color.G, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", ColorDialog1.Color.G, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", ColorDialog1.Color.B, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", ColorDialog1.Color.B, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If
@@ -497,15 +497,15 @@ Class LockTimeThemePage
             My.Application.DateColor = ColorDialog1.Color
             My.Application.SettingsState = 1
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", ColorDialog1.Color.R, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", ColorDialog1.Color.R, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", ColorDialog1.Color.G, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", ColorDialog1.Color.G, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", ColorDialog1.Color.B, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", ColorDialog1.Color.B, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If
@@ -518,7 +518,7 @@ Class LockTimeThemePage
             My.Application.OledBlack = 0
         End If
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "OledBlack", My.Application.OledBlack, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "OledBlack", My.Application.OledBlack, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -536,27 +536,27 @@ Class LockTimeThemePage
         If result = ContentDialogResult.Primary Then
             If ThemeManager.Current.ApplicationTheme = ApplicationTheme.Light Then
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", 0, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", 0, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", 0, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", 0, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", 0, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", 0, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", 0, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", 0, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", 0, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", 0, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", 0, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", 0, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 My.Application.TimeColor = System.Drawing.Color.FromArgb(0, 0, 0)
@@ -564,27 +564,27 @@ Class LockTimeThemePage
                 My.Application.SettingsState = 1
             Else
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", 255, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", 255, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", 255, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", 255, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", 255, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", 255, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", 255, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", 255, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", 255, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", 255, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 Try
-                    My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", 255, RegistryValueKind.DWord)
+                    SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", 255, RegistryValueKind.DWord)
                 Catch ex As Exception
                 End Try
                 My.Application.TimeColor = System.Drawing.Color.FromArgb(255, 255, 255)
@@ -608,23 +608,23 @@ Class LockTimeThemePage
     '保存动态时间显示设置
     Private Sub SaveMotionSettings()
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionStyle", My.Application.MotionStyle, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionStyle", My.Application.MotionStyle, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionDirection", My.Application.MotionDirection, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionDirection", My.Application.MotionDirection, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionSpeed", CInt(Math.Round(My.Application.MotionSpeed)), RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionSpeed", CInt(Math.Round(My.Application.MotionSpeed)), RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionMargin", CInt(Math.Round(My.Application.MotionMargin)), RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionMargin", CInt(Math.Round(My.Application.MotionMargin)), RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionFps", My.Application.MotionFps, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "MotionFps", My.Application.MotionFps, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1

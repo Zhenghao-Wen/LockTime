@@ -150,6 +150,7 @@
     </Compile>
     <Compile Include="LockTimePreviewWindow.vb" />
     <Compile Include="SettingsBackup.vb" />
+    <Compile Include="SettingsStore.vb" />
     <Page Include="LockTimeSettingWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

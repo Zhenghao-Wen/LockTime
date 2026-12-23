@@ -75,7 +75,7 @@ Class LockTimeSettingPage
         Else
             ThemeComboBox.SelectedIndex = 0
         End If
-        Dim backgroundName As String = Convert.ToString(My.Computer.Registry.GetValue(
+        Dim backgroundName As String = Convert.ToString(SettingsStore.GetValue(
             "HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Background", "Acrylic"))
         Select Case backgroundName.ToLowerInvariant()
             Case "mica" : BackgroundComboBox.SelectedIndex = 0
@@ -109,7 +109,7 @@ Class LockTimeSettingPage
             If IsColor(My.Application.DateColor, 0, 0, 0) Then SetDateColor(System.Drawing.Color.FromArgb(255, 255, 255))
         End If
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Theme",
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Theme",
                                           If(target = ApplicationTheme.Dark, "Dark", "Light"), RegistryValueKind.String)
         Catch ex As Exception
         End Try
@@ -123,7 +123,7 @@ Class LockTimeSettingPage
         If BackgroundComboBox.SelectedIndex < 0 OrElse BackgroundComboBox.SelectedIndex >= names.Length Then Exit Sub
         Dim name As String = names(BackgroundComboBox.SelectedIndex)
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Background", name, RegistryValueKind.String)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Background", name, RegistryValueKind.String)
         Catch ex As Exception
         End Try
         Dim host As Window = Window.GetWindow(Me)
@@ -165,9 +165,9 @@ Class LockTimeSettingPage
     Private Sub SetTimeColor(color As System.Drawing.Color)
         My.Application.TimeColor = color
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", color.R, RegistryValueKind.DWord)
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", color.G, RegistryValueKind.DWord)
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", color.B, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorR", color.R, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorG", color.G, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeColorB", color.B, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
     End Sub
@@ -175,9 +175,9 @@ Class LockTimeSettingPage
     Private Sub SetDateColor(color As System.Drawing.Color)
         My.Application.DateColor = color
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", color.R, RegistryValueKind.DWord)
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", color.G, RegistryValueKind.DWord)
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", color.B, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorR", color.R, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorG", color.G, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateColorB", color.B, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
     End Sub
@@ -190,7 +190,7 @@ Class LockTimeSettingPage
             My.Application.ClockFlip = 0
         End If
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ClockFlip", My.Application.ClockFlip, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ClockFlip", My.Application.ClockFlip, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -204,7 +204,7 @@ Class LockTimeSettingPage
             My.Application.ToolbarShift = 0
         End If
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ToolbarShift", My.Application.ToolbarShift, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ToolbarShift", My.Application.ToolbarShift, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -215,7 +215,7 @@ Class LockTimeSettingPage
         If TimePositionComboBox.SelectedIndex < 0 OrElse TimePositionComboBox.SelectedIndex > 4 Then Exit Sub
         My.Application.TimePosition = TimePositionComboBox.SelectedIndex
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimePosition", My.Application.TimePosition, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimePosition", My.Application.TimePosition, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -260,13 +260,13 @@ Class LockTimeSettingPage
         If ExitConfirmToggleSwitch.IsOn Then
             My.Application.ExitConfirm = 1
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", 1, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", 1, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         Else
             My.Application.ExitConfirm = 0
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", 0, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitConfirm", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If
@@ -323,7 +323,7 @@ Class LockTimeSettingPage
             My.Application.ShowFps = 0
         End If
         Try
-            My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ShowFps", My.Application.ShowFps, RegistryValueKind.DWord)
+            SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ShowFps", My.Application.ShowFps, RegistryValueKind.DWord)
         Catch ex As Exception
         End Try
         My.Application.SettingsState = 1
@@ -334,13 +334,13 @@ Class LockTimeSettingPage
         If ExitClickToggleSwitch.IsOn Then
             My.Application.ExitClick = 1
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", 1, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", 1, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         Else
             My.Application.ExitClick = 0
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", 0, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "ExitClick", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If
@@ -352,14 +352,14 @@ Class LockTimeSettingPage
         If TopMostTextToggleSwitch.IsOn = True Then
             My.Application.AppTopMost = 1
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TopMost", 1, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TopMost", 1, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             My.Application.SettingsState = 1
         Else
             My.Application.AppTopMost = 0
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TopMost", 0, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TopMost", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
             My.Application.SettingsState = 1
@@ -666,13 +666,13 @@ Class LockTimeSettingPage
         If CheckUpdateOp.IsOn = True Then
             My.Application.UpdateSetting = 1
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "AutoGetUpdate", 1, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "AutoGetUpdate", 1, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         Else
             My.Application.UpdateSetting = 0
             Try
-                My.Computer.Registry.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "AutoGetUpdate", 0, RegistryValueKind.DWord)
+                SettingsStore.SetValue("HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "AutoGetUpdate", 0, RegistryValueKind.DWord)
             Catch ex As Exception
             End Try
         End If

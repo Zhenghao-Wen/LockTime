@@ -117,9 +117,9 @@ Public Class LockTimePreviewWindow
     End Sub
 
     Private Sub UpdateClock()
-        Dim timeFormat As String = TryCast(My.Computer.Registry.GetValue(
+        Dim timeFormat As String = TryCast(SettingsStore.GetValue(
             "HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "TimeFormat", Nothing), String)
-        Dim dateFormat As String = TryCast(My.Computer.Registry.GetValue(
+        Dim dateFormat As String = TryCast(SettingsStore.GetValue(
             "HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "DateFormat", Nothing), String)
         If String.IsNullOrEmpty(timeFormat) Then timeFormat = "HH:mm:ss"
         If String.IsNullOrEmpty(dateFormat) Then dateFormat = "yyyy年 M月 d日"

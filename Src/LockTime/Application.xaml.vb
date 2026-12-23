@@ -38,10 +38,11 @@ Class Application
 
     '屏保命令行入口
     Private Sub Application_Startup(sender As Object, e As StartupEventArgs) Handles Me.Startup
+        '先检测 portable 设置文件（若存在则全程使用文件，不读取注册表）
+        SettingsStore.EnsureInitialized()
         '在创建窗口前应用主题，避免窗口构建完成后再次重载整套主题资源
         Try
-            Dim themeValue As String = CStr(Microsoft.Win32.Registry.GetValue(
-                "HKEY_CURRENT_USER\Software\CJH\LockTime\2.0\Settings", "Theme", "Light")).ToLowerInvariant()
+            Dim themeValue As String = CStr(SettingsStore.GetValue("Theme", "Light")).ToLowerInvariant()
             If themeValue = "dark" Then
                 ThemeManager.Current.ApplicationTheme = ApplicationTheme.Dark
             Else
