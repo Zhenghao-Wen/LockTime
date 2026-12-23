@@ -40,6 +40,17 @@
 
 > 推荐搭配 [鸿蒙黑体（HarmonyOS Sans）](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/font-0000001828772001)。
 
+## 📦Portable 设置模式
+
+将 `LockTime-settings.json` 放在与 `LockTime.exe` 相同的目录即可启用：
+
+- 启动时优先读取该文件，不读取、也不清理注册表
+- 每次启动会更新文件中的版本和更新时间
+- 每次修改设置或手动导入设置都会写回同目录文件，不再使用注册表
+- 文件缺少合法结构时，会从当前注册表读取并完整覆盖该文件
+- 无法识别的信息块会移入 `comments` 后继续加载其余设置
+- 删除该文件后恢复原来的注册表模式
+
 ## 🖥️作为 Windows 屏保
 
 Release 构建会同时生成：
