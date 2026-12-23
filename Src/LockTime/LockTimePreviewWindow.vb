@@ -13,6 +13,8 @@ Public Class LockTimePreviewWindow
     Private timeLabel As TextBlock
     Private dateLabel As TextBlock
     Private timer As New DispatcherTimer()
+    Private layoutTimer As New DispatcherTimer()
+    Private layoutTicks As Integer = 0
     Private Const SWP_NOSIZE As Integer = &H1
     Private Const SWP_NOMOVE As Integer = &H2
     Private Const SWP_NOZORDER As Integer = &H4
@@ -89,6 +91,8 @@ Public Class LockTimePreviewWindow
 
         timer.Interval = TimeSpan.FromSeconds(1)
         AddHandler timer.Tick, AddressOf Timer_Tick
+        layoutTimer.Interval = TimeSpan.FromMilliseconds(100)
+        AddHandler layoutTimer.Tick, AddressOf LayoutTimer_Tick
         AddHandler Loaded, AddressOf PreviewWindow_Loaded
         AddHandler Closed, AddressOf PreviewWindow_Closed
     End Sub
@@ -114,6 +118,15 @@ Public Class LockTimePreviewWindow
         timer.Start()
         EmbedPreviewWindow()
         ResizeEmbeddedWindowOnUi()
+        layoutTicks = 0
+        layoutTimer.Start()
+    End Sub
+
+    '启动后短时间快速检查父窗口尺寸，避免父窗口刚创建时客户区为 0 导致首屏黑屏
+    Private Sub LayoutTimer_Tick()
+        ResizeEmbeddedWindowOnUi()
+        layoutTicks += 1
+        If layoutTicks >= 20 Then layoutTimer.Stop()
     End Sub
 
     'Window.Show 完成后再改子窗口样式并 SetParent，避免 WPF 后续重置父子关系
@@ -145,11 +158,12 @@ Public Class LockTimePreviewWindow
         _embeddedWidth = w
         _embeddedHeight = h
         SetWindowPos(handle, IntPtr.Zero, 0, 0, w, h,
-                     SWP_NOZORDER Or SWP_FRAMECHANGED Or SWP_SHOWWINDOW)
+                     SWP_FRAMECHANGED Or SWP_SHOWWINDOW)
     End Sub
 
     Private Sub PreviewWindow_Closed(sender As Object, e As EventArgs)
         timer.Stop()
+        layoutTimer.Stop()
     End Sub
 
     Private Sub Timer_Tick()
