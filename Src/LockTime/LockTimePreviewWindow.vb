@@ -103,24 +103,31 @@ Public Class LockTimePreviewWindow
             Close()
             Exit Sub
         End If
-        Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
-        If handle = IntPtr.Zero Then
+        If New System.Windows.Interop.WindowInteropHelper(Me).Handle = IntPtr.Zero Then
             Close()
             Exit Sub
         End If
-        '改为真正的 WS_CHILD 子窗口，否则嵌入预览 HWND 后窗口可能不绘制而显示黑屏
-        Dim style As Integer = GetWindowLong(handle, GWL_STYLE)
-        style = (style And Not WS_POPUP) Or WS_CHILD Or WS_VISIBLE
-        SetWindowLong(handle, GWL_STYLE, style)
-        SetParent(handle, PreviewHandle)
-        ResizeEmbeddedWindow(handle)
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, New Action(AddressOf ResizeEmbeddedWindowOnUi))
     End Sub
 
     Private Sub PreviewWindow_Loaded(sender As Object, e As RoutedEventArgs)
         UpdateClock()
         timer.Start()
+        EmbedPreviewWindow()
         ResizeEmbeddedWindowOnUi()
+    End Sub
+
+    'Window.Show 完成后再改子窗口样式并 SetParent，避免 WPF 后续重置父子关系
+    Private Sub EmbedPreviewWindow()
+        Dim handle As IntPtr = New System.Windows.Interop.WindowInteropHelper(Me).Handle
+        If handle = IntPtr.Zero OrElse PreviewHandle = IntPtr.Zero OrElse Not IsWindow(PreviewHandle) Then
+            Close()
+            Exit Sub
+        End If
+        Dim style As Integer = GetWindowLong(handle, GWL_STYLE)
+        style = (style And Not WS_POPUP) Or WS_CHILD Or WS_VISIBLE
+        SetWindowLong(handle, GWL_STYLE, style)
+        SetParent(handle, PreviewHandle)
+        ResizeEmbeddedWindow(handle)
     End Sub
 
     Private Sub ResizeEmbeddedWindowOnUi()
